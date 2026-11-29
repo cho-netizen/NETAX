@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D1B3D">
+<title>이음챗 — 이음세무컨설팅</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/assets/icon/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon-dark.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="이음챗">
+<style>
+  :root{ --navy:#0D1B3D; --navy2:#1A2B4D; --gold:#C8A244; --ink:#22293A; --paper:#F4F2ED; --line:#E3DFD6; --mute:#7A8194; --danger:#c0392b; --mine:#0D1B3D; --their:#fff; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{ font-family:'Noto Sans KR','Malgun Gothic',-apple-system,BlinkMacSystemFont,sans-serif; color:var(--ink); background:var(--paper); font-size:16px; line-height:1.5; -webkit-text-size-adjust:100%; }
+  button,input,textarea{ font:inherit; color:inherit; }
+  button{ cursor:pointer; }
+  .hide{ display:none !important; }
+  #app{ height:100vh; height:100dvh; max-width:760px; margin:0 auto; display:flex; flex-direction:column; background:var(--paper); }
+  @media (min-width:800px){ body{ background:#E7E4DC; } #app{ box-shadow:0 0 0 1px var(--line), 0 8px 30px rgba(13,27,61,.12); } }
+  header{ background:var(--navy); color:#fff; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; display:flex; align-items:center; gap:10px; flex:none; }
+  header .ttl{ flex:1; min-width:0; }
+  header .ttl b{ display:block; font-size:17px; letter-spacing:.02em; }
+  header .ttl span{ display:block; font-size:12.5px; color:#C9D1E3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header button{ background:none; border:1px solid rgba(255,255,255,.28); color:#fff; border-radius:8px; height:36px; min-width:36px; padding:0 10px; font-size:14px; }
+  header a.home{ color:#C9D1E3; text-decoration:none; font-size:13px; white-space:nowrap; }
+
+  /* 들어가기 */
+  #gate{ flex:1; overflow:auto; padding:26px 20px 30px; display:flex; flex-direction:column; align-items:center; }
+  #gate .box{ width:100%; max-width:400px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px 20px; }
+  #gate h1{ font-size:20px; color:var(--navy); margin-bottom:6px; }
+  #gate p.lead{ font-size:14.5px; color:#4A5266; margin-bottom:18px; }
+  label{ display:block; font-size:13.5px; color:#4A5266; margin:12px 0 5px; }
+  input[type=text],input[type=tel]{ width:100%; height:48px; border:1px solid #CFCABD; border-radius:10px; padding:0 13px; background:#fff; font-size:17px; }
+  input:focus,textarea:focus{ outline:2px solid var(--gold); outline-offset:1px; border-color:var(--gold); }
+  .btn{ width:100%; height:50px; border:0; border-radius:10px; background:var(--navy); color:#fff; font-size:16.5px; font-weight:700; margin-top:18px; }
+  .btn:disabled{ opacity:.55; cursor:default; }
+  .btn.ghost{ background:#fff; color:var(--navy); border:1px solid #CFCABD; font-weight:500; height:44px; margin-top:10px; font-size:15px; }
+  .msg{ min-height:22px; font-size:14px; color:var(--danger); margin-top:10px; }
+  .msg.ok{ color:#2C6E49; }
+  .small{ font-size:12.5px; color:var(--mute); margin-top:16px; }
+  #code{ letter-spacing:.5em; text-align:center; font-size:24px; font-weight:700; }
+
+  /* 대화 */
+  #list{ flex:1; overflow-y:auto; padding:14px 12px 8px; overscroll-behavior:contain; }
+  .day{ text-align:center; font-size:12px; color:var(--mute); margin:14px 0 8px; }
+  .row{ display:flex; flex-direction:column; margin:6px 0; }
+  .row.me{ align-items:flex-end; }
+  .row.tax{ align-items:flex-start; }
+  .bub{ max-width:82%; padding:9px 12px; border-radius:16px; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; font-size:16px; }
+  .me .bub{ background:var(--mine); color:#fff; border-bottom-right-radius:5px; }
+  .tax .bub{ background:var(--their); border:1px solid var(--line); border-bottom-left-radius:5px; }
+  .bub a{ color:inherit; text-decoration:underline; }
+  .who{ font-size:12px; color:var(--mute); margin:8px 4px 2px; }
+  .meta{ font-size:11.5px; color:var(--mute); margin:2px 5px 0; white-space:nowrap; }
+  .meta.err{ color:var(--danger); cursor:pointer; text-decoration:underline; }
+  .row.sys{ align-items:center; margin:10px 0; }
+  .sys .bub{ max-width:92%; background:#E9E6DE; color:#4A5266; font-size:13.5px; border-radius:12px; padding:7px 13px; text-align:center; }
+  .file{ display:flex; align-items:center; gap:8px; padding:4px 0; min-width:0; }
+  .file + .file{ border-top:1px solid rgba(255,255,255,.18); }
+  .tax .file + .file{ border-top:1px solid var(--line); }
+  .file .ic{ flex:none; width:30px; height:30px; border-radius:7px; background:rgba(255,255,255,.16); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+  .tax .file .ic{ background:#EEF1F7; color:var(--navy); }
+  .file .nm{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14.5px; }
+  .file button{ flex:none; border:1px solid var(--navy); background:#fff; color:var(--navy); border-radius:8px; height:32px; padding:0 10px; font-size:13.5px; }
+  .empty{ text-align:center; color:var(--mute); font-size:14.5px; padding:40px 20px; }
+  #bar{ flex:none; background:#fff; border-top:1px solid var(--line); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); display:flex; align-items:flex-end; gap:6px; }
+  #bar .ib{ flex:none; width:46px; height:46px; border-radius:50%; border:1px solid #CFCABD; background:#fff; font-size:20px; }
+  #bar textarea{ flex:1; min-width:0; resize:none; border:1px solid #CFCABD; border-radius:22px; padding:11px 15px; min-height:46px; max-height:132px; line-height:1.4; background:#fff; }
+  #bar .send{ flex:none; height:46px; padding:0 16px; border:0; border-radius:23px; background:var(--navy); color:#fff; font-weight:700; }
+  #bar .send:disabled{ opacity:.45; }
+  #tip{ flex:none; background:#FFF7E0; color:#6B5310; font-size:13px; padding:6px 14px; text-align:center; }
+
+  /* 창 */
+  .veil{ position:fixed; inset:0; background:rgba(13,27,61,.45); display:flex; align-items:flex-end; justify-content:center; z-index:20; }
+  @media (min-width:600px){ .veil{ align-items:center; } }
+  .sheet{ width:100%; max-width:440px; max-height:86dvh; overflow:auto; background:#fff; border-radius:16px 16px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); }
+  @media (min-width:600px){ .sheet{ border-radius:16px; } }
+  .sheet h2{ font-size:17px; color:var(--navy); margin-bottom:10px; }
+  .sheet .item{ display:block; width:100%; text-align:left; background:#fff; border:0; border-top:1px solid var(--line); padding:14px 2px; font-size:16px; }
+  .sheet .item:first-of-type{ border-top:0; }
+  .sheet p{ font-size:14.5px; color:#4A5266; margin:6px 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="ttl"><b>이음챗</b><span id="sub">이음세무컨설팅</span></div>
+    <a class="home" id="homeLink" href="/">홈페이지</a>
+    <button id="menuBtn" class="hide" aria-label="더 보기">⋯</button>
+  </header>
+
+  <!-- 들어가기: 처음 한 번 -->
+  <section id="gate" class="hide">
+    <div class="box">
+      <h1>세무사와 주고받는 대화방</h1>
+      <p class="lead">물어보실 것과 서류 사진을 여기로 보내 주세요. 처음 한 번만 휴대폰 번호를 확인합니다.</p>
+      <form id="f1" autocomplete="on">
+        <label for="name">이름</label>
+        <input type="text" id="name" name="name" autocomplete="name" maxlength="20" required>
+        <label for="phone">휴대폰 번호</label>
+        <input type="tel" id="phone" name="tel" autocomplete="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" required>
+        <button class="btn" id="b1" type="submit">확인 숫자 받기</button>
+      </form>
+      <form id="f2" class="hide" autocomplete="off">
+        <label for="code">문자로 받은 숫자 6자리</label>
+        <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+        <button class="btn" id="b2" type="submit">들어가기</button>
+        <button class="btn ghost" id="again" type="button">번호 다시 적기</button>
+      </form>
+      <div class="msg" id="gmsg" role="status"></div>
+      <p class="small">적으신 이름과 번호는 본인 확인과 답을 알리는 문자에 씁니다. 한 번 확인하면 이 기기에서는 다시 묻지 않습니다.</p>
+    </div>
+  </section>
+
+  <!-- 대화방 -->
+  <section id="chat" class="hide" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div id="tip" class="hide"></div>
+    <div id="list" aria-live="polite"></div>
+    <form id="bar">
+      <button type="button" class="ib" id="clip" aria-label="사진·파일 보내기">📎</button>
+      <input type="file" id="pick" class="hide" multiple accept="image/*,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip">
+      <textarea id="txt" rows="1" maxlength="2000" placeholder="세무사에게 보낼 말" enterkeyhint="send"></textarea>
+      <button class="send" id="sendBtn" type="submit" disabled>보내기</button>
+    </form>
+  </section>
+</div>
+
+<div id="veil" class="veil hide"><div class="sheet" id="sheet"></div></div>
+
+<script src="/my/config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  var token = LS.get('eum_token') || '', myName = LS.get('eum_name') || '';
+  var did = LS.get('eum_did'); if (!did) { did = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); LS.set('eum_did', did); }
+  var msgs = [], byId = {}, lastAt = 0, timer = null, busyRead = false, fastUntil = 0, firstLoad = true;
+
+  function api(action, data) { return callGas(Object.assign({ action: action }, data || {})); }
+  function show(el, on) { el.classList.toggle('hide', !on); }
+  function digits(s) { return String(s || '').replace(/\D/g, ''); }
+
+  // ── 들어가기 ──────────────────────────────────────────
+  function gate(msg) {
+    stopPoll(); token = ''; LS.del('eum_token');
+    show($('chat'), false); $('chat').style.display = 'none'; show($('gate'), true); show($('menuBtn'), false);
+    $('sub').textContent = '이음세무컨설팅';
+    show($('f1'), true); show($('f2'), false); $('code').value = '';
+    gmsg(msg || '', false);
+    if (myName && !$('name').value) $('name').value = myName;
+  }
+  function gmsg(t, good) { $('gmsg').textContent = t || ''; $('gmsg').classList.toggle('ok', !!good); }
+  $('phone').addEventListener('input', function () {
+    var d = digits(this.value).slice(0, 11);
+    this.value = d.length > 7 ? d.slice(0, 3) + '-' + d.slice(3, d.length === 10 ? 6 : 7) + '-' + d.slice(d.length === 10 ? 6 : 7) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+  });
+  $('f1').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('name').value.trim(), ph = digits($('phone').value);
+    if (name.length < 2) return gmsg('이름을 적어 주세요.');
+    if (!/^01[016789]\d{7,8}$/.test(ph)) return gmsg('휴대폰 번호를 다시 확인해 주세요.');
+    $('b1').disabled = true; gmsg('문자를 보내는 중입니다…', true);
+    api('eum_otp', { name: name, phone: ph, did: did }).then(function (r) {
+      $('b1').disabled = false;
+      if (!r || !r.ok) return gmsg((r && r.message) || '문자를 보내지 못했습니다. 잠시 뒤 다시 해 주세요.');
+      show($('f1'), false); show($('f2'), true); gmsg('문자로 숫자 6자리를 보냈습니다. 5분 안에 넣어 주세요.', true);
+      setTimeout(function () { $('code').focus(); }, 50);
+    }).catch(function () { $('b1').disabled = false; gmsg('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); });
+  });
+  $('code').addEventListener('input', function () { this.value = digits(this.value).slice(0, 6); });
+  $('again').addEventListener('click', function () { show($('f1'), true); show($('f2'), false); gmsg(''); });
+  $('f2').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = digits($('code').value); if (code.length !== 6) return gmsg('숫자 6자리를 넣어 주세요.');
+    $('b2').disabled = true; gmsg('확인하는 중입니다…', true);
+    api('eum_verify', { phone: digits($('phone').value), code: code, ua: navigator.userAgent.slice(0, 80) }).then(function (r) {
+      $('b2').disabled = false;
+      if (!r || !r.ok) return gmsg((r && r.message) || '확인하지 못했습니다.');
+      token = r.token; myName = r.name || $('name').value.trim(); LS.set('eum_token', token); LS.set('eum_name', myName);
+      enter();
+    }).catch(function () { $('b2').disabled = false; gmsg('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); });
+  });
+
+  // ── 대화방 ───────────────────────────────────────────
+  function enter() {
+    show($('gate'), false); show($('chat'), true); $('chat').style.display = 'flex'; show($('menuBtn'), true);
+    $('sub').textContent = (myName ? myName + ' 님 · ' : '') + '이음세무컨설팅';
+    msgs = []; byId = {}; lastAt = 0; firstLoad = true; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
+    read(); startPoll();
+  }
+  function startPoll() { stopPoll(); timer = setInterval(function () { if (document.hidden) return; read(); }, 5000); }
+  function stopPoll() { if (timer) clearInterval(timer); timer = null; }
+  var lastReadAt = 0;
+  function read(force) {
+    if (!token || busyRead) return;
+    var gap = Date.now() < fastUntil ? 5000 : 15000; // 방금 주고받았으면 5초마다, 아니면 15초마다
+    if (!force && Date.now() - lastReadAt < gap - 300) return;
+    busyRead = true; lastReadAt = Date.now();
+    api('eum_read', { token: token, after: lastAt }).then(function (r) {
+      busyRead = false;
+      if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
+      if (!r || !r.ok) return;
+      if (r.name && r.name !== myName) { myName = r.name; LS.set('eum_name', myName); $('sub').textContent = myName + ' 님 · 이음세무컨설팅'; }
+      var added = false, fromTax = false;
+      (r.list || []).forEach(function (m) {
+        if (m.at > lastAt) lastAt = m.at;
+        if (byId[m.id]) { if (byId[m.id].local) { byId[m.id].local = false; byId[m.id].files = m.files; byId[m.id].state = 'ok'; added = true; } return; }
+        m.state = 'ok'; msgs.push(m); byId[m.id] = m; added = true; if (m.who !== 'me') fromTax = true;
+      });
+      if (added || firstLoad) { var stick = nearBottom() || firstLoad; draw(); if (stick) toBottom(); }
+      if (fromTax && !firstLoad) fastUntil = Date.now() + 120000;
+      firstLoad = false;
+    }).catch(function () { busyRead = false; });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && token) read(true); });
+  window.addEventListener('focus', function () { if (token) read(true); });
+
+  function nearBottom() { var l = $('list'); return l.scrollHeight - l.scrollTop - l.clientHeight < 80; }
+  function toBottom() { var l = $('list'); l.scrollTop = l.scrollHeight; }
+  function two(n) { return n < 10 ? '0' + n : '' + n; }
+  function hm(t) { var d = new Date(t), h = d.getHours(); return (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + two(d.getMinutes()); }
+  function ymd(t) { var d = new Date(t); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'.charAt(d.getDay()) + '요일'; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function linkify(node, text) { // 글 속 주소만 눌리게(나머지는 글자 그대로)
+    var re = /(https?:\/\/[^\s<>"']+)/g, last = 0, m;
+    while ((m = re.exec(text))) { if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index))); var a = el('a', '', m[1]); a.href = m[1]; a.target = '_blank'; a.rel = 'noopener'; node.appendChild(a); last = m.index + m[1].length; }
+    if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function kindLabel(f) { return f.kind === 'img' ? '사진' : f.kind === 'pdf' ? 'PDF' : '파일'; }
+  function draw() {
+    var l = $('list'); l.innerHTML = '';
+    msgs.sort(function (a, b) { return a.at - b.at; });
+    if (!msgs.length) { l.appendChild(el('div', 'empty', '물어보실 것을 적거나 📎을 눌러 서류 사진을 보내 주세요. 세무사가 확인하고 답을 드립니다.')); return; }
+    var day = '', prevWho = '';
+    msgs.forEach(function (m) {
+      var d = ymd(m.at); if (d !== day) { day = d; l.appendChild(el('div', 'day', d)); prevWho = ''; }
+      if (m.who === 'sys') { var s = el('div', 'row sys'); s.appendChild(el('div', 'bub', m.text)); l.appendChild(s); prevWho = 'sys'; return; }
+      if (m.who === 'tax' && prevWho !== 'tax') l.appendChild(el('div', 'who', '이음세무컨설팅 세무사'));
+      var row = el('div', 'row ' + (m.who === 'me' ? 'me' : 'tax')), bub = el('div', 'bub');
+      (m.files || []).forEach(function (f, i) {
+        var fr = el('div', 'file'); fr.appendChild(el('span', 'ic', kindLabel(f))); fr.appendChild(el('span', 'nm', f.name));
+        if (m.who === 'tax' && f.get >= 0) { var b = el('button', '', '열기'); b.type = 'button'; b.addEventListener('click', function () { openFile(m.id, f.get, f.name, b); }); fr.appendChild(b); }
+        bub.appendChild(fr);
+      });
+      if (m.text) { var t = el('div'); linkify(t, m.text); bub.appendChild(t); }
+      var meta = el('div', 'meta');
+      if (m.state === 'sending') meta.textContent = m.prog || '보내는 중…';
+      else if (m.state === 'fail') { meta.textContent = '보내지 못했습니다 · 다시 보내기'; meta.className = 'meta err'; meta.addEventListener('click', function () { retry(m); }); }
+      else meta.textContent = (m.who === 'me' ? '전달됨 · ' : '') + hm(m.at);
+      row.appendChild(bub); row.appendChild(meta);
+      l.appendChild(row); prevWho = m.who;
+    });
+  }
+
+  // ── 말 보내기 ─────────────────────────────────────────
+  var txt = $('txt');
+  function grow() { txt.style.height = 'auto'; txt.style.height = Math.min(132, txt.scrollHeight + 2) + 'px'; $('sendBtn').disabled = !txt.value.trim(); }
+  txt.addEventListener('input', grow);
+  var coarse = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
+  txt.addEventListener('keydown', function (e) { // PC는 Enter로 보내기(줄 바꿈은 Shift+Enter), 휴대폰은 Enter가 줄 바꿈. 한글 조합 중 Enter는 넘긴다
+    if (e.key === 'Enter' && !e.shiftKey && !coarse && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $('bar').requestSubmit ? $('bar').requestSubmit() : sendText(); }
+  });
+  $('bar').addEventListener('submit', function (e) { e.preventDefault(); sendText(); });
+  function localMsg(o) { var m = Object.assign({ id: 'L' + Date.now() + Math.random().toString(36).slice(2, 6), at: Date.now(), who: 'me', text: '', files: [], state: 'sending', local: true }, o); msgs.push(m); draw(); toBottom(); return m; }
+  function settle(m, r) { // 서버가 받은 번호·때로 바꿔 끼운다(다음 읽기에서 겹치지 않게)
+    m.state = 'ok'; m.local = false; if (r.id) { m.id = r.id; byId[r.id] = m; } if (r.at) { m.at = r.at; if (r.at > lastAt) lastAt = r.at; }
+    fastUntil = Date.now() + 120000; draw();
+  }
+  function sendText() {
+    var t = txt.value.trim(); if (!t || !token) return;
+    txt.value = ''; grow();
+    pushText(localMsg({ text: t }));
+  }
+  function pushText(m) {
+    m.state = 'sending'; draw();
+    api('eum_send', { token: token, text: m.text }).then(function (r) {
+      if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
+      if (!r || !r.ok) { m.state = 'fail'; m.why = r && r.message; draw(); if (r && r.message) tip(r.message); return; }
+      settle(m, r);
+    }).catch(function () { m.state = 'fail'; draw(); });
+  }
+  function retry(m) { if (m.jobs) pushFiles(m); else pushText(m); }
+  function tip(t) { var e = $('tip'); e.textContent = t; show(e, true); clearTimeout(tip.t); tip.t = setTimeout(function () { show(e, false); }, 6000); }
+
+  // ── 사진·파일 보내기 ─────────────────────────────────────
+  $('clip').addEventListener('click', function () { $('pick').click(); });
+  $('pick').addEventListener('change', function () {
+    var fs = Array.prototype.slice.call(this.files || []); this.value = '';
+    if (!fs.length || !token) return;
+    if (fs.length > 30) { tip('한 번에 30개까지 보낼 수 있습니다. 나누어 보내 주세요.'); fs = fs.slice(0, 30); }
+    var m = localMsg({ files: fs.map(function (f) { return { name: f.name, kind: /^image\//.test(f.type) ? 'img' : /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? 'pdf' : 'file', get: -1 }; }) });
+    m.jobs = fs.map(function (f) { return { file: f, done: false }; }); m.batch = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    pushFiles(m);
+  });
+  function b64of(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.onerror = rej; r.readAsDataURL(blob); }); }
+  // 큰 사진은 긴 변 2,200으로 줄여 보낸다(글자가 읽히는 크기). 못 줄이는 형식은 그대로.
+  function shrink(file) {
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size < 900 * 1024) return Promise.resolve({ blob: file, name: file.name, mime: file.type });
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        try {
+          var k = Math.min(1, 2200 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          c.toBlob(function (b) { if (!b || b.size >= file.size) return res({ blob: file, name: file.name, mime: file.type }); res({ blob: b, name: file.name.replace(/\.(png|webp|jpe?g)$/i, '') + '.jpg', mime: 'image/jpeg' }); }, 'image/jpeg', 0.86);
+        } catch (e) { res({ blob: file, name: file.name, mime: file.type }); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); res({ blob: file, name: file.name, mime: file.type }); };
+      img.src = url;
+    });
+  }
+  function pushFiles(m) {
+    m.state = 'sending';
+    var left = m.jobs.filter(function (j) { return !j.done; }), total = m.jobs.length, failed = '';
+    function next() {
+      var j = left.shift();
+      if (!j) { if (failed) { m.state = 'fail'; draw(); tip(failed); } else { m.state = 'ok'; m.local = false; fastUntil = Date.now() + 120000; draw(); } return; }
+      m.prog = '보내는 중 ' + (total - left.length) + '/' + total; draw();
+      shrink(j.file).then(function (s) {
+        if (s.blob.size > 10 * 1024 * 1024) { j.done = true; failed = '10MB가 넘는 파일은 보낼 수 없습니다: ' + j.file.name; return next(); }
+        return b64of(s.blob).then(function (b64) { return api('eum_upload', { token: token, name: s.name, mime: s.mime || 'application/octet-stream', b64: b64, batch: m.batch }); }).then(function (r) {
+          if (r && r.auth === false) { gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); return; }
+          if (!r || !r.ok) { failed = (r && r.message) || '보내지 못한 파일이 있습니다.'; if (r && r.message && !/잠시|연결/.test(r.message)) j.done = true; return next(); }
+          j.done = true; if (r.id && !byId[r.id]) { m.id = r.id; byId[r.id] = m; } if (r.at) { m.at = r.at; if (r.at > lastAt) lastAt = r.at; }
+          next();
+        });
+      }).catch(function () { failed = '연결이 고르지 않아 보내지 못한 파일이 있습니다.'; left.length = 0; next(); });
+    }
+    next();
+  }
+
+  // ── 세무사가 보낸 파일 열기 ─────────────────────────────────
+  function openFile(id, idx, name, btn, dob) {
+    if (btn) { btn.disabled = true; btn.textContent = '여는 중…'; }
+    api('eum_file', { token: token, id: id, idx: idx, dob: dob || '' }).then(function (r) {
+      if (btn) { btn.disabled = false; btn.textContent = '열기'; }
+      if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
+      if (r && r.needDob) return askDob(r.message, function (v) { openFile(id, idx, name, btn, v); });
+      if (!r || !r.ok) return tip((r && r.message) || '파일을 열지 못했습니다.');
+      var bin = atob(r.b64), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([arr], { type: r.mime || 'application/octet-stream' }));
+      var a = document.createElement('a'); a.href = url; a.download = r.name || name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }).catch(function () { if (btn) { btn.disabled = false; btn.textContent = '열기'; } tip('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); });
+  }
+  function sheet(html) { $('sheet').innerHTML = html; show($('veil'), true); }
+  function closeSheet() { show($('veil'), false); $('sheet').innerHTML = ''; }
+  $('veil').addEventListener('click', function (e) { if (e.target === this) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  function askDob(msg, go) {
+    sheet('<h2>본인 확인</h2><p id="dmsg"></p><form id="df"><label for="dob">생년월일 6자리 (예: 1970년 3월 15일 → 700315)</label><input type="text" id="dob" inputmode="numeric" maxlength="6" autocomplete="off" required><button class="btn" type="submit">확인</button></form>');
+    $('dmsg').textContent = msg || '보내 드린 파일은 생년월일을 한 번 확인하고 엽니다.';
+    $('dob').addEventListener('input', function () { this.value = digits(this.value).slice(0, 6); });
+    $('df').addEventListener('submit', function (e) { e.preventDefault(); var v = digits($('dob').value); if (v.length !== 6) return; closeSheet(); go(v); });
+    setTimeout(function () { var d = $('dob'); if (d) d.focus(); }, 50);
+  }
+
+  // ── 더 보기 ───────────────────────────────────────────
+  $('menuBtn').addEventListener('click', function () {
+    sheet('<h2>더 보기</h2><button class="item" id="mFiles">받은 파일 모아 보기</button><button class="item" id="mHome">홈 화면에 추가하는 법</button><button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
+    $('mClose').addEventListener('click', closeSheet);
+    $('mFiles').addEventListener('click', function () {
+      var got = []; msgs.forEach(function (m) { if (m.who === 'tax') (m.files || []).forEach(function (f) { if (f.get >= 0) got.push({ m: m, f: f }); }); });
+      sheet('<h2>받은 파일</h2><div id="fl"></div><button class="btn ghost" id="mClose2">닫기</button>');
+      var fl = $('fl');
+      if (!got.length) fl.appendChild(el('p', '', '아직 받은 파일이 없습니다.'));
+      got.reverse().forEach(function (g) {
+        var b = el('button', 'item'); b.type = 'button'; b.appendChild(el('span', '', g.f.name)); b.appendChild(el('span', 'small', '  ' + ymd(g.m.at)));
+        b.addEventListener('click', function () { closeSheet(); openFile(g.m.id, g.f.get, g.f.name, null); }); fl.appendChild(b);
+      });
+      $('mClose2').addEventListener('click', closeSheet);
+    });
+    $('mHome').addEventListener('click', function () {
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      sheet('<h2>홈 화면에 추가</h2><p>' + (ios ? '사파리 아래의 「공유」 단추를 누르고 「홈 화면에 추가」를 고르세요.' : '브라우저의 ⋮ 메뉴에서 「홈 화면에 추가」(또는 「앱 설치」)를 고르세요.') + '</p><p>그러면 휴대폰 바탕에 「이음챗」이 생겨, 눌러서 바로 들어올 수 있습니다.</p><button class="btn ghost" id="mClose3">닫기</button>');
+      $('mClose3').addEventListener('click', closeSheet);
+    });
+    $('mOut').addEventListener('click', function () {
+      sheet('<h2>다른 분으로 들어가기</h2><p>이 기기에 기억해 둔 확인을 지우고, 다른 분의 휴대폰 번호로 다시 확인합니다. 지금까지의 대화는 그대로 남아 있습니다.</p><button class="btn" id="mOut2">확인을 지우고 다시 들어가기</button><button class="btn ghost" id="mClose4">그만두기</button>');
+      $('mClose4').addEventListener('click', closeSheet);
+      $('mOut2').addEventListener('click', function () { closeSheet(); myName = ''; LS.del('eum_name'); $('name').value = ''; $('phone').value = ''; gate(''); });
+    });
+  });
+
+  // 카카오톡 같은 앱 속 창은 파일 고르기가 막히는 때가 있다 — 알려만 준다
+  if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV/i.test(navigator.userAgent)) { tip('사진이 안 올라가면 크롬·사파리 같은 기본 브라우저로 열어 주세요.'); }
+
+  if (token) enter(); else gate('');
+})();
+</script>
+</body>
+</html>
