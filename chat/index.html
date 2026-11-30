@@ -4,13 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0D1B3D">
+<meta name="theme-color" content="#ECDAB8">
 <title>이음챗 — 이음세무컨설팅</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="/assets/icon/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon-dark.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="이음챗">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root{ --navy:#0D1B3D; --navy2:#1A2B4D; --gold:#C8A244; --ink:#22293A; --paper:#F4F2ED; --line:#E3DFD6; --mute:#7A8194; --danger:#c0392b; --mine:#0D1B3D; --their:#fff; }
   *{ box-sizing:border-box; margin:0; padding:0; }
@@ -26,7 +28,7 @@
   header .ttl b{ display:block; font-size:17px; letter-spacing:.02em; }
   header .ttl span{ display:block; font-size:12.5px; color:#C9D1E3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   header button{ background:none; border:1px solid rgba(255,255,255,.28); color:#fff; border-radius:8px; height:36px; min-width:36px; padding:0 10px; font-size:14px; }
-  header a.home{ color:#C9D1E3; text-decoration:none; font-size:13px; white-space:nowrap; }
+  header a.home{ color:#fff; text-decoration:none; font-size:14px; font-weight:600; white-space:nowrap; }
 
   /* 들어가기 */
   #gate{ flex:1; overflow:auto; padding:26px 20px 30px; display:flex; flex-direction:column; align-items:center; }
@@ -68,7 +70,6 @@
   .file button{ flex:none; border:1px solid var(--navy); background:#fff; color:var(--navy); border-radius:8px; height:32px; padding:0 10px; font-size:13.5px; }
   .empty{ text-align:center; color:var(--mute); font-size:14.5px; padding:40px 20px; }
   #bar{ flex:none; background:#fff; border-top:1px solid var(--line); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); display:flex; align-items:flex-end; gap:6px; }
-  #bar .ib{ flex:none; width:46px; height:46px; border-radius:50%; border:1px solid #CFCABD; background:#fff; font-size:20px; }
   #bar textarea{ flex:1; min-width:0; resize:none; border:1px solid #CFCABD; border-radius:22px; padding:11px 15px; min-height:46px; max-height:132px; line-height:1.4; background:#fff; }
   #bar .send{ flex:none; height:46px; padding:0 16px; border:0; border-radius:23px; background:var(--navy); color:#fff; font-weight:700; }
   #bar .send:disabled{ opacity:.45; }
@@ -83,36 +84,79 @@
   .sheet .item{ display:block; width:100%; text-align:left; background:#fff; border:0; border-top:1px solid var(--line); padding:14px 2px; font-size:16px; }
   .sheet .item:first-of-type{ border-top:0; }
   .sheet p{ font-size:14.5px; color:#4A5266; margin:6px 0; }
+  /* 촬영·파일 단추는 글 칸 윗줄에 */
+  #bar{ flex-wrap:wrap; }
+  #bar .tools{ flex:0 0 100%; display:flex; align-items:center; gap:6px; }
+  #bar .tl{ font-size:14.5px; font-weight:500; color:#0D1B3D; margin:0 4px 0 6px; white-space:nowrap; }
+  #bar .tb{ flex:1 1 0; min-width:0; height:38px; padding:0 8px; border:1px solid #C8A244; border-radius:8px; background:#FFFBF0; color:#0D1B3D; font-size:15px; font-weight:700; white-space:nowrap; }
+
+  /* [2026-11-30] 꾸밈 — 홈페이지 색·모양(남색·금색·크림, 제목은 명조)에 맞춤 */
+  :root{ --paper:#F8F6F2; --cream:#ECDAB8; --gold-dark:#8F6A18; --gold-soft:#F6EDD6; }
+  @media (min-width:800px){ body{ background:#EFE9DC; } }
+  header{ background:var(--cream); color:var(--navy); border-bottom:2px solid var(--gold); }
+  /* 맨 위 띠 — 왼쪽 로고(누르면 홈페이지) · 가운데 이음챗 · 오른쪽 「홈페이지로」·더 보기 */
+  header{ position:relative; min-height:58px; }
+  header a.logo{ flex:none; display:block; line-height:0; }
+  header img.lg{ height:38px; width:auto; display:block; }
+  header .ttl{ position:absolute; left:50%; transform:translateX(-50%); top:env(safe-area-inset-top); bottom:0; display:flex; flex-direction:column; justify-content:center; text-align:center; flex:none; max-width:44%; pointer-events:none; }
+  header a.home{ margin-left:auto; }
+  @media (max-width:520px){ header img.lg{ height:34px; } header a.home{ font-size:13px; } }
+  header .ttl b{ font-family:'Noto Serif KR',serif; font-size:19px; color:var(--navy); letter-spacing:.04em; }
+  header .ttl span{ color:#6B5310; }
+  header a.home{ font-family:'Noto Serif KR',serif; color:var(--navy); font-weight:700; font-size:14.5px; }
+  header button{ border-color:rgba(13,27,61,.4); color:var(--navy); }
+  #gate{ background:linear-gradient(180deg, #F3E9D2 0, var(--paper) 220px); }
+  #gate .box{ border-top:4px solid var(--gold); box-shadow:0 8px 28px rgba(13,27,61,.08); }
+  #gate h1{ font-family:'Noto Serif KR',serif; font-size:22px; border-left:4px solid var(--gold); padding-left:11px; margin-bottom:32px; }
+  /* 칸 이름과 입력칸 한 줄 */
+  #f1,#f2{ display:grid; grid-template-columns:auto 1fr; column-gap:12px; row-gap:10px; align-items:center; }
+  #f1 label,#f2 label{ margin:0; white-space:nowrap; font-size:14.5px; color:var(--navy); font-weight:500; }
+  #f1 input,#f2 input{ height:46px; min-width:0; }
+  #f1 .btn,#f2 .btn{ grid-column:1 / -1; margin-top:8px; }
+  #f2 .btn.ghost{ margin-top:0; }
+  .btn{ border-left:5px solid var(--gold); border-radius:6px; }
+  .btn.ghost{ border-left:1px solid #CFCABD; }
+  #gate .small{ border-top:1px dashed #E3DFD6; padding-top:12px; }
+  #list{ background:var(--paper); }
+  .day{ display:table; margin:14px auto 8px; background:var(--gold-soft); color:#6B5310; padding:2px 13px; border-radius:11px; }
+  .tax .bub{ border:1px solid #E9DBB2; border-left:3px solid var(--gold); background:#fff; }
+  .who{ color:var(--gold-dark); font-weight:700; }
+  .sys .bub{ background:var(--gold-soft); color:#6B5310; border:1px solid #E9DBB2; }
+  .tax .file .ic{ background:var(--gold-soft); color:var(--gold-dark); }
+  .empty{ color:#6B5310; }
+  #bar{ border-top:2px solid var(--cream); }
+  #bar textarea{ border-color:#D9CFB5; }
+  #bar .send{ box-shadow:inset 0 -3px 0 var(--gold); }
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="ttl"><b>이음챗</b><span id="sub">이음세무컨설팅</span></div>
-    <a class="home" id="homeLink" href="/">홈페이지</a>
-    <button id="menuBtn" class="hide" aria-label="더 보기">⋯</button>
+    <a class="logo" href="/" title="이음세무컨설팅 홈페이지로"><img class="lg" src="/assets/logo/netax-logo-light.png" alt="이음세무컨설팅"></a><div class="ttl"><b>이음챗</b><span id="sub"></span></div>
+    <a class="home" id="homeLink" href="/" title="이음세무컨설팅 홈페이지로">홈페이지로</a>
+    <button id="menuBtn" class="hide">메뉴</button>
   </header>
 
   <!-- 들어가기: 처음 한 번 -->
   <section id="gate" class="hide">
     <div class="box">
-      <h1>세무사와 주고받는 대화방</h1>
-      <p class="lead">물어보실 것과 서류 사진을 여기로 보내 주세요. 처음 한 번만 휴대폰 번호를 확인합니다.</p>
+      <h1>세무사와 1:1 대화</h1>
+      <p class="lead">세무사와 직접 대화하고 서류와 파일을 주고받는 곳입니다.<br><br>처음 들어오실 때 휴대폰 본인 확인을 합니다.</p>
       <form id="f1" autocomplete="on">
         <label for="name">이름</label>
         <input type="text" id="name" name="name" autocomplete="name" maxlength="20" required>
         <label for="phone">휴대폰 번호</label>
         <input type="tel" id="phone" name="tel" autocomplete="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" required>
-        <button class="btn" id="b1" type="submit">확인 숫자 받기</button>
+        <button class="btn" id="b1" type="submit">본인 확인하기</button>
       </form>
       <form id="f2" class="hide" autocomplete="off">
-        <label for="code">문자로 받은 숫자 6자리</label>
+        <label for="code">인증번호</label>
         <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
         <button class="btn" id="b2" type="submit">들어가기</button>
         <button class="btn ghost" id="again" type="button">번호 다시 적기</button>
       </form>
       <div class="msg" id="gmsg" role="status"></div>
-      <p class="small">적으신 이름과 번호는 본인 확인과 답을 알리는 문자에 씁니다. 한 번 확인하면 이 기기에서는 다시 묻지 않습니다.</p>
+      <p class="small">입력하신 성함과 전화번호는 본인 확인과 답변 알림 문자에만 씁니다.<br>한 번 확인하시면 이 기기에서는 다시 묻지 않습니다.</p>
     </div>
   </section>
 
@@ -121,7 +165,7 @@
     <div id="tip" class="hide"></div>
     <div id="list" aria-live="polite"></div>
     <form id="bar">
-      <button type="button" class="ib" id="clip" aria-label="사진·파일 보내기">📎</button>
+      <div class="tools"><span class="tl">서류 첨부하기</span><button type="button" class="tb" id="clip" title="사진·파일을 골라 보냅니다">파일 제출</button><button type="button" class="tb" id="scanBtn" title="서류를 찍어 반듯하게 펴고 PDF로 보냅니다">촬영 제출</button></div>
       <input type="file" id="pick" class="hide" multiple accept="image/*,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip">
       <textarea id="txt" rows="1" maxlength="2000" placeholder="세무사에게 보낼 말" enterkeyhint="send"></textarea>
       <button class="send" id="sendBtn" type="submit" disabled>보내기</button>
@@ -131,7 +175,7 @@
 
 <div id="veil" class="veil hide"><div class="sheet" id="sheet"></div></div>
 
-<script src="/my/config.js"></script>
+<script src="/chat/config.js"></script>
 <script>
 (function () {
   'use strict';
@@ -149,7 +193,7 @@
   function gate(msg) {
     stopPoll(); token = ''; LS.del('eum_token');
     show($('chat'), false); $('chat').style.display = 'none'; show($('gate'), true); show($('menuBtn'), false);
-    $('sub').textContent = '이음세무컨설팅';
+    $('sub').textContent = '';
     show($('f1'), true); show($('f2'), false); $('code').value = '';
     gmsg(msg || '', false);
     if (myName && !$('name').value) $('name').value = myName;
@@ -168,7 +212,7 @@
     api('eum_otp', { name: name, phone: ph, did: did }).then(function (r) {
       $('b1').disabled = false;
       if (!r || !r.ok) return gmsg((r && r.message) || '문자를 보내지 못했습니다. 잠시 뒤 다시 해 주세요.');
-      show($('f1'), false); show($('f2'), true); gmsg('문자로 숫자 6자리를 보냈습니다. 5분 안에 넣어 주세요.', true);
+      show($('f1'), false); show($('f2'), true); gmsg('인증번호를 문자로 보냈습니다. 5분 안에 입력해 주세요.', true);
       setTimeout(function () { $('code').focus(); }, 50);
     }).catch(function () { $('b1').disabled = false; gmsg('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); });
   });
@@ -176,7 +220,7 @@
   $('again').addEventListener('click', function () { show($('f1'), true); show($('f2'), false); gmsg(''); });
   $('f2').addEventListener('submit', function (e) {
     e.preventDefault();
-    var code = digits($('code').value); if (code.length !== 6) return gmsg('숫자 6자리를 넣어 주세요.');
+    var code = digits($('code').value); if (code.length !== 6) return gmsg('인증번호 6자리를 입력해 주세요.');
     $('b2').disabled = true; gmsg('확인하는 중입니다…', true);
     api('eum_verify', { phone: digits($('phone').value), code: code, ua: navigator.userAgent.slice(0, 80) }).then(function (r) {
       $('b2').disabled = false;
@@ -189,7 +233,7 @@
   // ── 대화방 ───────────────────────────────────────────
   function enter() {
     show($('gate'), false); show($('chat'), true); $('chat').style.display = 'flex'; show($('menuBtn'), true);
-    $('sub').textContent = (myName ? myName + ' 님 · ' : '') + '이음세무컨설팅';
+    $('sub').textContent = myName ? myName + ' 님' : '';
     msgs = []; byId = {}; lastAt = 0; firstLoad = true; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
     read(); startPoll();
   }
@@ -205,7 +249,7 @@
       busyRead = false;
       if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
       if (!r || !r.ok) return;
-      if (r.name && r.name !== myName) { myName = r.name; LS.set('eum_name', myName); $('sub').textContent = myName + ' 님 · 이음세무컨설팅'; }
+      if (r.name && r.name !== myName) { myName = r.name; LS.set('eum_name', myName); $('sub').textContent = myName + ' 님'; }
       var added = false, fromTax = false;
       (r.list || []).forEach(function (m) {
         if (m.at > lastAt) lastAt = m.at;
@@ -235,7 +279,7 @@
   function draw() {
     var l = $('list'); l.innerHTML = '';
     msgs.sort(function (a, b) { return a.at - b.at; });
-    if (!msgs.length) { l.appendChild(el('div', 'empty', '물어보실 것을 적거나 📎을 눌러 서류 사진을 보내 주세요. 세무사가 확인하고 답을 드립니다.')); return; }
+    if (!msgs.length) { l.appendChild(el('div', 'empty', '하실 말씀을 적거나, 아래 「파일 제출」·「촬영 제출」로 서류를 보내 주세요.')); return; }
     var day = '', prevWho = '';
     msgs.forEach(function (m) {
       var d = ymd(m.at); if (d !== day) { day = d; l.appendChild(el('div', 'day', d)); prevWho = ''; }
@@ -296,6 +340,24 @@
     var m = localMsg({ files: fs.map(function (f) { return { name: f.name, kind: /^image\//.test(f.type) ? 'img' : /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? 'pdf' : 'file', get: -1 }; }) });
     m.jobs = fs.map(function (f) { return { file: f, done: false }; }); m.batch = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     pushFiles(m);
+  });
+  // 촬영 — 홈페이지 「문서스캔」과 같은 공용 스캔 도구를 누를 때만 불러와 쓴다. 만든 PDF는 파일 보내기와 같은 길로 올린다.
+  function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  var scanReady = null;
+  $('scanBtn').addEventListener('click', function () {
+    if (!token) return;
+    var b = this; b.disabled = true;
+    scanReady = scanReady || loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js').then(function () { return loadScript('/shared/scan-tool.js'); });
+    scanReady.then(function () {
+      b.disabled = false;
+      NetaxScan.open({ actions: [{ label: '보내기', primary: true, handler: function (docs) {
+        if (!docs || !docs.length) return false;
+        var fs = docs.map(function (d) { return new File([d.bytes], String(d.name || '서류') + '.pdf', { type: 'application/pdf' }); });
+        var m = localMsg({ files: fs.map(function (f) { return { name: f.name, kind: 'pdf', get: -1 }; }) });
+        m.jobs = fs.map(function (f) { return { file: f, done: false }; }); m.batch = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        pushFiles(m); return true;
+      } }] });
+    }).catch(function () { b.disabled = false; scanReady = null; tip('촬영 화면을 불러오지 못했습니다. 잠시 뒤 다시 해 주세요.'); });
   });
   function b64of(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.onerror = rej; r.readAsDataURL(blob); }); }
   // 큰 사진은 긴 변 2,200으로 줄여 보낸다(글자가 읽히는 크기). 못 줄이는 형식은 그대로.
@@ -363,7 +425,7 @@
 
   // ── 더 보기 ───────────────────────────────────────────
   $('menuBtn').addEventListener('click', function () {
-    sheet('<h2>더 보기</h2><button class="item" id="mFiles">받은 파일 모아 보기</button><button class="item" id="mHome">홈 화면에 추가하는 법</button><button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
+    sheet('<h2>메뉴</h2><button class="item" id="mFiles">받은 파일 모아 보기</button><button class="item" id="mHome">홈 화면에 추가하는 법</button><button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
     $('mClose').addEventListener('click', closeSheet);
     $('mFiles').addEventListener('click', function () {
       var got = []; msgs.forEach(function (m) { if (m.who === 'tax') (m.files || []).forEach(function (f) { if (f.get >= 0) got.push({ m: m, f: f }); }); });

@@ -2,7 +2,7 @@
  * NETAX 공용 스캔 도구 — 문서 스캔(원근보정 자동인식/수동보정, 회전, 흑백·대비)과
  * "문서 구분"(여러 장짜리 문서 여러 개를 한 번에 찍어도 각각 별도 PDF로 남게 하는 기능)을
  * 제공하는 독립 모듈. netax.kr에서 정적으로 서빙되며, 관리앱(job.netax.kr, Google Apps
- * Script)과 고객창구(netax.kr/my)가 동일한 <script src="https://netax.kr/shared/scan-tool.js">
+ * Script)과 스캔 화면(netax.kr/scan)이 동일한 <script src="https://netax.kr/shared/scan-tool.js">
  * 한 줄로 그대로 불러 쓴다 — 스캔 기능을 두 곳에 각각 복사해 넣지 않고 여기 한 곳만 고치면
  * 양쪽에 동시에 반영된다.
  *
