@@ -340,7 +340,7 @@
       var digitsOnly = base.replace(/\D/g, '');
       var looksLikeMeaninglessNumber = digitsOnly.length >= 10 && digitsOnly.length >= base.length * 0.7;
       els.docName.value = looksLikeMeaninglessNumber
-        ? ('스캔_' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ''))
+        ? ('스캔_' + new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace(/[-:T]/g, '')) // [2026-12-01] 한국 시각으로 — toISOString()은 세계 표준시라 16:55에 찍은 것이 「…0755」로 이름 붙던 것
         : base;
     }
     var reader = new FileReader();
