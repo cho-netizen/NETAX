@@ -70,7 +70,7 @@
   .file button{ flex:none; border:1px solid var(--navy); background:#fff; color:var(--navy); border-radius:8px; height:32px; padding:0 10px; font-size:13.5px; }
   .empty{ text-align:center; color:var(--mute); font-size:14.5px; padding:40px 20px; }
   #bar{ flex:none; background:#fff; border-top:1px solid var(--line); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); display:flex; align-items:flex-end; gap:6px; }
-  #bar textarea{ flex:1; min-width:0; resize:none; border:1px solid #CFCABD; border-radius:22px; padding:11px 15px; min-height:46px; max-height:132px; line-height:1.4; background:#fff; }
+  #bar textarea{ flex:1; min-width:0; resize:none; border:1px solid #CFCABD; border-radius:22px; padding:11px 15px; min-height:46px; max-height:132px; line-height:22px; overflow-y:hidden; background:#fff; }   /* [2026-11-30] 줄 높이를 22px로(1.4배 = 22.4px이면 칸이 0.4px 모자라 칸 끝에 스크롤 막대가 그려짐) · 막대는 글이 칸 최대 높이를 넘을 때만(grow) */
   #bar .send{ flex:none; height:46px; padding:0 16px; border:0; border-radius:23px; background:var(--navy); color:#fff; font-weight:700; }
   #bar .send:disabled{ opacity:.45; }
   #tip{ flex:none; background:#FFF7E0; color:#6B5310; font-size:13px; padding:6px 14px; text-align:center; }
@@ -96,15 +96,18 @@
   header{ background:var(--cream); color:var(--navy); border-bottom:2px solid var(--gold); }
   /* 맨 위 띠 — 왼쪽 로고(누르면 홈페이지) · 가운데 이음챗 · 오른쪽 「홈페이지로」·더 보기 */
   header{ position:relative; min-height:58px; }
-  header a.logo{ flex:none; display:block; line-height:0; }
-  header img.lg{ height:38px; width:auto; display:block; }
+  /* [2026-11-30] 로고는 상호까지만 — 그림(1200×656)의 위 420줄(로고+상호)만 보이게 자른다. 그 아래 가로줄·작은 글은 이 크기에서 읽히지 않아 뺌 */
+  header a.logo{ flex:none; display:block; line-height:0; --lh:38px; height:var(--lh); overflow:hidden; }
+  header img.lg{ height:calc(var(--lh) * 656 / 420); width:auto; max-width:none; display:block; }
   header .ttl{ position:absolute; left:50%; transform:translateX(-50%); top:env(safe-area-inset-top); bottom:0; display:flex; flex-direction:column; justify-content:center; text-align:center; flex:none; max-width:44%; pointer-events:none; }
   header a.home{ margin-left:auto; }
-  @media (max-width:520px){ header img.lg{ height:34px; } header a.home{ font-size:13px; } }
+  @media (max-width:520px){ header a.logo{ --lh:32px; } header a.home{ font-size:13px; } }
   header .ttl b{ font-family:'Noto Serif KR',serif; font-size:19px; color:var(--navy); letter-spacing:.04em; }
   header .ttl span{ color:#6B5310; }
   header a.home{ font-family:'Noto Serif KR',serif; color:var(--navy); font-weight:700; font-size:14.5px; }
   header button{ border-color:rgba(13,27,61,.4); color:var(--navy); }
+  /* [2026-11-30] 360px보다 좁은 휴대폰(화면·글자를 크게 쓰는 설정 등) — 가운데 「이음챗」이 오른쪽 「홈페이지로」와 겹치지 않게 조금씩 줄이고, 제목을 로고와 「홈페이지로」 사이로 당긴다 */
+  @media (max-width:359px){ header a.logo{ --lh:28px; } header a.home{ font-size:12px; } header .ttl{ left:calc(50% - 18px); } header .ttl b{ font-size:17px; } }
   #gate{ background:linear-gradient(180deg, #F3E9D2 0, var(--paper) 220px); }
   #gate .box{ border-top:4px solid var(--gold); box-shadow:0 8px 28px rgba(13,27,61,.08); }
   #gate h1{ font-family:'Noto Serif KR',serif; font-size:22px; border-left:4px solid var(--gold); padding-left:11px; margin-bottom:32px; }
@@ -303,7 +306,7 @@
 
   // ── 말 보내기 ─────────────────────────────────────────
   var txt = $('txt');
-  function grow() { txt.style.height = 'auto'; txt.style.height = Math.min(132, txt.scrollHeight + 2) + 'px'; $('sendBtn').disabled = !txt.value.trim(); }
+  function grow() { txt.style.height = 'auto'; var h = txt.scrollHeight + (txt.offsetHeight - txt.clientHeight); txt.style.height = Math.min(132, h) + 'px'; txt.style.overflowY = h > 132 ? 'auto' : 'hidden'; $('sendBtn').disabled = !txt.value.trim(); }
   txt.addEventListener('input', grow);
   var coarse = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
   txt.addEventListener('keydown', function (e) { // PC는 Enter로 보내기(줄 바꿈은 Shift+Enter), 휴대폰은 Enter가 줄 바꿈. 한글 조합 중 Enter는 넘긴다
