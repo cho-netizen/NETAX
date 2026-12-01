@@ -16,9 +16,10 @@ async function callGas(payload) {
 // [2026-12-01] 빠른 길 — 세무사님 「고객화면에서 느리면 절대로 용납할 수 없는 거다」. 넥스 서버는 부를 때마다 5~10초라
 // 새 글 읽기·글 보내기만 작은 서버(관리 서버, 1~2초)로 먼저 보낸다. 10초 안에 답이 없거나 { fallback:true }면 넥스 서버로 다시(index.html api).
 const FAST_URL = 'https://script.google.com/macros/s/AKfycbxnruhEVQURJupt1eM7K8Iyn_EDDwSJ6mcmdvQhGqxF7rxB1VLxZkxJMi5jAYuj8e9woQ/exec';
-async function callFast(payload) {
+// [2026-12-01 최고 속도] 새 글 기다려 받기(eum_wait)는 서버가 최대 20초 잡고 있으므로 ms를 길게 준다(index.html waitLoop).
+async function callFast(payload, ms) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-  const t = ctl ? setTimeout(function () { ctl.abort(); }, 10000) : 0;
+  const t = ctl ? setTimeout(function () { ctl.abort(); }, ms || 10000) : 0;
   try {
     const res = await fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined });
     return await res.json();

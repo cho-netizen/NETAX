@@ -312,7 +312,7 @@
   </div>
 </div>
 
-<script src="/chat/config.js?v=20261201f"></script>
+<script src="/chat/config.js?v=20261201g"></script>
 <script>
 (function () {
   'use strict';
@@ -385,8 +385,30 @@
     msgs = []; byId = {}; lastAt = 0; firstLoad = true; signStates = {}; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
     read(); startPoll(); installBand();
   }
-  function startPoll() { stopPoll(); timer = setInterval(function () { if (document.hidden) return; read(); }, 2500); }
+  // [2026-12-01 최고 속도] 세무사님 「카카오채널과 같은 속도감 … 작동이 멈춘 것으로 오해하는 일이 생기면 절대 안된다」 —
+  //  예전엔 2.5~8초마다 「새 글 있나?」를 물어 세무사 답이 뜨기까지 길게는 10초. 이제 빠른 서버에 「새 글이 오면 알려 달라」고 물어 두고
+  //  (서버가 최대 20초 잡고 있다가 글이 오는 순간 답함 — eum_wait) 답을 받자마자 다시 묻는다(waitLoop). 빠른 서버가 안 되면 예전처럼 8초마다 읽기.
+  var waiting = false, waitVer = '', waitFails = 0, waitOffUntil = 0;
+  function canWait() { return typeof callFast === 'function' && Date.now() >= waitOffUntil; } // 빠른 서버를 못 쓰면 예전 읽기로
+  function startPoll() { stopPoll(); timer = setInterval(function () { if (document.hidden) return; if (canWait()) waitLoop(); else read(); }, 3000); }
   function stopPoll() { if (timer) clearInterval(timer); timer = null; }
+  function waitLoop() {
+    if (!token || waiting || document.hidden || typeof callFast !== 'function' || Date.now() < waitOffUntil) return;
+    waiting = true;
+    var askSigns = msgs.some(function (m) { return m.sign; }) ? 1 : 0, tok = token;
+    callFast({ action: 'eum_wait', token: tok, after: lastAt, v: waitVer, app: standalone() ? 1 : 0, signs: askSigns }, 45000).then(function (r) {
+      waiting = false;
+      if (tok !== token) return;
+      if (!r || r.fallback || (!r.ok && r.auth !== false)) throw new Error('wait');
+      waitFails = 0; waitVer = r.v || '';
+      applyRead(r);
+      if (token) waitLoop(); // 곧바로 다시 기다린다
+    }).catch(function () {
+      waiting = false;
+      if (++waitFails >= 3) { waitFails = 0; waitOffUntil = Date.now() + 120000; read(true); } // 세 번 연달아 안 되면 2분 동안 예전 읽기
+      else setTimeout(waitLoop, 1500);
+    });
+  }
   var lastReadAt = 0;
   function read(force) {
     if (!token || busyRead) return;
@@ -396,6 +418,10 @@
     var askSigns = msgs.some(function (m) { return m.sign; }) ? 1 : 0;
     api('eum_read', { token: token, after: lastAt, app: standalone() ? 1 : 0, signs: askSigns }).then(function (r) {
       busyRead = false;
+      applyRead(r);
+    }).catch(function () { busyRead = false; });
+  }
+  function applyRead(r) {
       if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
       if (!r || !r.ok) return;
       if (r.name && r.name !== myName) { myName = r.name; LS.set('eum_name', myName); $('sub').textContent = myName + ' 님'; }
@@ -403,16 +429,18 @@
       (r.list || []).forEach(function (m) {
         if (m.at > lastAt) lastAt = m.at;
         if (byId[m.id]) { if (byId[m.id].local) { byId[m.id].local = false; byId[m.id].files = m.files; byId[m.id].state = 'ok'; added = true; } return; }
+        // 내가 보낸 글이 「보냈음」 답보다 새 글 알림으로 먼저 왔으면 — 보내는 중인 그 말풍선에 붙인다(겹쳐 두 번 보이지 않게)
+        var mine = m.who === 'me' && !(m.files || []).length ? msgs.filter(function (x) { return x.local && !x.jobs && x.state === 'sending' && x.text === m.text; })[0] : null;
+        if (mine) { mine.id = m.id; mine.at = m.at; mine.local = false; mine.state = 'ok'; byId[m.id] = mine; added = true; return; }
         m.state = 'ok'; msgs.push(m); byId[m.id] = m; added = true; if (m.who !== 'me') fromTax = true;
       });
       if (r.signs && JSON.stringify(r.signs) !== JSON.stringify(signStates)) { signStates = r.signs; added = true; signAutoFinish(); }
       if (added || firstLoad) { var stick = nearBottom() || firstLoad; draw(); if (stick) toBottom(); }
       if (fromTax && !firstLoad) fastUntil = Date.now() + 120000;
       firstLoad = false;
-    }).catch(function () { busyRead = false; });
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && token) read(true); });
-  window.addEventListener('focus', function () { if (token) read(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && token) { if (canWait()) waitLoop(); else read(true); } });
+  window.addEventListener('focus', function () { if (token) { if (canWait()) waitLoop(); else read(true); } });
 
   function nearBottom() { var l = $('list'); return l.scrollHeight - l.scrollTop - l.clientHeight < 80; }
   function toBottom() { var l = $('list'); l.scrollTop = l.scrollHeight; }
@@ -444,7 +472,7 @@
       if (m.text) { var t = el('div'); linkify(t, m.text); bub.appendChild(t); }
       if (m.sign) bub.appendChild(signCard(m.sign));
       var meta = el('div', 'meta');
-      if (m.state === 'sending') meta.textContent = m.prog || '보내는 중…';
+      if (m.state === 'sending') { meta.textContent = m.prog || (Date.now() - m.at < 2500 ? hm(m.at) : '보내는 중…'); if (!m.prog) meta.style.opacity = '.55'; } // [2026-12-01 최고 속도] 글은 누르는 즉시 시각과 함께 — 2.5초를 넘길 때만 「보내는 중」
       else if (m.state === 'fail') { meta.textContent = '보내지 못했습니다 · 다시 보내기'; meta.className = 'meta err'; meta.addEventListener('click', function () { retry(m); }); }
       else meta.textContent = (m.who === 'me' ? '전달됨 · ' : '') + hm(m.at);
       row.appendChild(bub); row.appendChild(meta);
@@ -472,7 +500,9 @@
     pushText(localMsg({ text: t }));
   }
   function pushText(m) {
+    if (m.state === 'fail') m.at = Date.now();
     m.state = 'sending'; draw();
+    setTimeout(function () { if (m.state === 'sending') draw(); }, 2600); // 2.5초 넘게 걸리면 그때 「보내는 중」
     api('eum_send', { token: token, text: m.text }).then(function (r) {
       if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
       if (!r || !r.ok) { m.state = 'fail'; m.why = r && r.message; draw(); if (r && r.message) tip(r.message); return; }
