@@ -192,6 +192,55 @@
   html.dark #band .bb button{ background:#3A3318; color:#F3E7C8; }
   html.dark #band .bb button.g{ background:#2A3142; color:#E7EAF1; border-color:#56617B; }
   html.dark .sheet ol{ color:#C3CADA; }
+  /* [2026-12-01] 서명할 문서 — 세무사가 보낸 수임계약서·위임장에 손가락으로 서명(넥스 서버 EumSign.js) */
+  .signcard{ margin-top:8px; padding:9px 10px; border:1.5px solid var(--gold); border-radius:10px; background:#FFFBF0; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+  .signcard .sn{ flex:1 1 150px; font-weight:700; color:var(--navy); font-size:15px; }
+  .signcard .ss{ flex:0 0 100%; font-size:13px; color:#6B5310; }
+  .signcard button{ height:36px; padding:0 14px; border:1px solid #B08A2A; background:#F3E3B8; color:var(--navy); border-radius:8px; font-size:14.5px; font-weight:700; }
+  .signcard.done{ border-color:#2C6E49; background:#F1F8F3; } .signcard.done .ss{ color:#2C6E49; }
+  .signcard.off{ border-color:var(--line); background:#F4F2ED; } .signcard.off .sn{ color:var(--mute); text-decoration:line-through; }
+  #signv{ position:fixed; inset:0; z-index:30; background:#E7E4DC; display:flex; flex-direction:column; }
+  #signv .sh{ flex:none; background:var(--cream); border-bottom:2px solid var(--gold); padding:calc(8px + env(safe-area-inset-top)) 12px 8px; display:flex; align-items:center; gap:8px; }
+  #signv .sh b{ flex:1; min-width:0; font-size:16px; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #signv .sh button{ height:36px; padding:0 12px; border:1px solid #B9B09A; background:#F1ECDF; border-radius:8px; font-size:14px; }
+  #signv .pages{ flex:1; overflow-y:auto; padding:10px 8px 14px; }
+  #signv .pg{ position:relative; max-width:720px; margin:0 auto 10px; background:#fff; box-shadow:0 2px 10px rgba(13,27,61,.15); }
+  #signv .pg img.pi{ display:block; width:100%; height:auto; }
+  #signv .spot{ position:absolute; border:2px dashed #C0392B; background:rgba(255,236,179,.55); border-radius:6px; display:flex; align-items:center; justify-content:center; color:#8a1f12; font-weight:700; font-size:clamp(11px,2.6vw,15px); padding:0; cursor:pointer; animation:signblink 1.6s ease-in-out infinite; }
+  #signv .spot.ok{ border:1px solid transparent; background:transparent; animation:none; }
+  #signv .spot img{ max-width:100%; max-height:100%; }
+  #signv .spot.txt{ justify-content:flex-start; padding:0 4px; border-color:#2B4A8E; background:rgba(214,228,255,.6); color:#1A2B4D; font-weight:500; white-space:nowrap; overflow:hidden; animation:none; }
+  #signv .spot.txt.ok{ border:1px dashed rgba(43,74,142,.35); background:transparent; color:#111; }
+  #signv .fill{ margin:0 0 8px; }
+  #signv .fill b{ display:block; font-size:13.5px; color:var(--navy); margin-bottom:4px; }
+  #signv .fill .fr{ display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center; }
+  #signv .fill .fr span{ font-size:14px; color:#4A5266; white-space:nowrap; }
+  #signv .fill input{ height:40px; font-size:16px; }
+  html.dark #signv .fill b{ color:#F3E7C8; } html.dark #signv .fill .fr span{ color:#C3CADA; }
+  @keyframes signblink{ 50%{ background:rgba(255,214,102,.85); } }
+  #signv .sf{ flex:none; background:#fff; border-top:2px solid var(--cream); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+  #signv .sf label{ display:flex; gap:8px; align-items:flex-start; margin:0 0 8px; font-size:14px; color:var(--ink); line-height:1.45; }
+  #signv .sf input[type=checkbox]{ width:22px; height:22px; flex:none; margin-top:1px; accent-color:var(--navy); }
+  #signv .sf .row2{ display:flex; gap:8px; }
+  #signv .sf .row2 .btn{ margin:0; flex:1; height:48px; }
+  #signv .sf .row2 .btn.ghost{ flex:0 0 auto; padding:0 14px; width:auto; }
+  #signv .sf .smsg{ min-height:18px; font-size:13px; color:var(--danger); margin-top:6px; }
+  #padv{ position:fixed; inset:0; z-index:40; background:rgba(13,27,61,.55); display:flex; align-items:center; justify-content:center; padding:10px; }
+  #padv .pb{ width:100%; max-width:640px; background:#fff; border-radius:14px; padding:14px; }
+  #padv h2{ font-size:16px; color:var(--navy); margin-bottom:4px; }
+  #padv p{ font-size:13px; color:#4A5266; margin-bottom:8px; }
+  #padv canvas{ display:block; width:100%; aspect-ratio:2.4 / 1; border:1.5px solid #CFCABD; border-radius:10px; background:#fff; touch-action:none; cursor:crosshair; }
+  #padv .row2{ display:flex; gap:8px; margin-top:10px; }
+  #padv .row2 .btn{ margin:0; height:46px; }
+  #padv .row2 .btn.ghost{ flex:0 0 auto; width:auto; padding:0 14px; }
+  html.dark .signcard{ background:#2C2715; } html.dark .signcard .sn{ color:#F3E7C8; } html.dark .signcard .ss{ color:#E6D49A; }
+  html.dark .signcard button{ background:#3A3318; color:#F3E7C8; }
+  html.dark .signcard.done{ background:#17281E; border-color:#4F9C70; } html.dark .signcard.done .ss{ color:#7FD3A2; }
+  html.dark .signcard.off{ background:#1F2533; border-color:#333B4D; }
+  html.dark #signv{ background:#0A0C11; } html.dark #signv .sh{ background:#0D1B3D; } html.dark #signv .sh b{ color:#F3E7C8; }
+  html.dark #signv .sh button{ background:#2A3142; color:#E7EAF1; border-color:#56617B; }
+  html.dark #signv .sf{ background:#171B26; } html.dark #signv .sf label{ color:#E7EAF1; }
+  html.dark #padv .pb{ background:#1B2130; } html.dark #padv h2{ color:#F3E7C8; } html.dark #padv p{ color:#C3CADA; }
 </style>
 <script>try { if (localStorage.getItem('eum_theme') === 'dark') document.documentElement.className = 'dark'; } catch (e) {}</script>
 </head>
@@ -242,6 +291,25 @@
 </div>
 
 <div id="veil" class="veil hide"><div class="sheet" id="sheet"></div></div>
+<!-- [2026-12-01] 서명할 문서 보기·서명 칸 -->
+<div id="signv" class="hide" role="dialog" aria-label="서명할 문서">
+  <div class="sh"><b id="svTitle">서명할 문서</b><button type="button" id="svClose">닫기</button></div>
+  <div class="pages" id="svPages"></div>
+  <div class="sf">
+    <div class="fill hide" id="svFill"><b>빈 칸을 적어 주세요</b><div class="fr" id="svFillRows"></div></div>
+    <label><input type="checkbox" id="svAgree"><span>위 문서의 내용을 끝까지 읽고 확인했으며, 이음챗에서 손으로 그린 서명으로 서명(날인)하는 데 동의합니다.</span></label>
+    <div class="row2"><button type="button" class="btn ghost" id="svDraw">서명 쓰기</button><button type="button" class="btn" id="svSend" disabled>서명 보내기</button></div>
+    <div class="smsg" id="svMsg" role="status"></div>
+  </div>
+</div>
+<div id="padv" class="hide" role="dialog" aria-label="서명 쓰기">
+  <div class="pb">
+    <h2>서명 쓰기</h2>
+    <p>아래 칸에 손가락(또는 마우스)으로 성함을 쓰듯 서명해 주세요.</p>
+    <canvas id="padc" width="960" height="400"></canvas>
+    <div class="row2"><button type="button" class="btn ghost" id="padClear">다시 쓰기</button><button type="button" class="btn ghost" id="padCancel">그만두기</button><button type="button" class="btn" id="padOk">다 썼음</button></div>
+  </div>
+</div>
 
 <script src="/chat/config.js"></script>
 <script>
@@ -251,7 +319,7 @@
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   var token = LS.get('eum_token') || '', myName = LS.get('eum_name') || '';
   var did = LS.get('eum_did'); if (!did) { did = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); LS.set('eum_did', did); }
-  var msgs = [], byId = {}, lastAt = 0, timer = null, busyRead = false, fastUntil = 0, firstLoad = true;
+  var msgs = [], byId = {}, lastAt = 0, timer = null, busyRead = false, fastUntil = 0, firstLoad = true, signStates = {};
 
   function api(action, data) { return callGas(Object.assign({ action: action }, data || {})); }
   function show(el, on) { el.classList.toggle('hide', !on); }
@@ -302,7 +370,7 @@
   function enter() {
     show($('gate'), false); show($('chat'), true); $('chat').style.display = 'flex'; show($('menuBtn'), true);
     $('sub').textContent = myName ? myName + ' 님' : '';
-    msgs = []; byId = {}; lastAt = 0; firstLoad = true; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
+    msgs = []; byId = {}; lastAt = 0; firstLoad = true; signStates = {}; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
     read(); startPoll(); installBand();
   }
   function startPoll() { stopPoll(); timer = setInterval(function () { if (document.hidden) return; read(); }, 5000); }
@@ -313,7 +381,8 @@
     var gap = Date.now() < fastUntil ? 5000 : 15000; // 방금 주고받았으면 5초마다, 아니면 15초마다
     if (!force && Date.now() - lastReadAt < gap - 300) return;
     busyRead = true; lastReadAt = Date.now();
-    api('eum_read', { token: token, after: lastAt, app: standalone() ? 1 : 0 }).then(function (r) {
+    var askSigns = msgs.some(function (m) { return m.sign; }) ? 1 : 0;
+    api('eum_read', { token: token, after: lastAt, app: standalone() ? 1 : 0, signs: askSigns }).then(function (r) {
       busyRead = false;
       if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
       if (!r || !r.ok) return;
@@ -324,6 +393,7 @@
         if (byId[m.id]) { if (byId[m.id].local) { byId[m.id].local = false; byId[m.id].files = m.files; byId[m.id].state = 'ok'; added = true; } return; }
         m.state = 'ok'; msgs.push(m); byId[m.id] = m; added = true; if (m.who !== 'me') fromTax = true;
       });
+      if (r.signs && JSON.stringify(r.signs) !== JSON.stringify(signStates)) { signStates = r.signs; added = true; signAutoFinish(); }
       if (added || firstLoad) { var stick = nearBottom() || firstLoad; draw(); if (stick) toBottom(); }
       if (fromTax && !firstLoad) fastUntil = Date.now() + 120000;
       firstLoad = false;
@@ -360,6 +430,7 @@
         bub.appendChild(fr);
       });
       if (m.text) { var t = el('div'); linkify(t, m.text); bub.appendChild(t); }
+      if (m.sign) bub.appendChild(signCard(m.sign));
       var meta = el('div', 'meta');
       if (m.state === 'sending') meta.textContent = m.prog || '보내는 중…';
       else if (m.state === 'fail') { meta.textContent = '보내지 못했습니다 · 다시 보내기'; meta.className = 'meta err'; meta.addEventListener('click', function () { retry(m); }); }
@@ -490,6 +561,199 @@
     $('df').addEventListener('submit', function (e) { e.preventDefault(); var v = digits($('dob').value); if (v.length !== 6) return; closeSheet(); go(v); });
     setTimeout(function () { var d = $('dob'); if (d) d.focus(); }, 50);
   }
+
+  // ── [2026-12-01] 서명할 문서 — 세무사가 보낸 수임계약서·위임장에 손가락으로 서명 ─────────
+  //  넥스 서버(EumSign.js): eum_sign_get(쪽 그림·서명 자리) → eum_sign_put(서명 그림 — 서버가 때·번호·문서 고유값을 적어 돌려줌)
+  //  → 이 화면이 쪽 그림 + 서명 + 「서명 기록」 쪽으로 서명본 PDF를 만들어 eum_sign_done. 도중에 끊기면 다음에 열 때 「마무리」로 다시.
+  var SV = null, finishing = {};
+  function signCard(sid) {
+    var st = signStates[sid] || {}, state = st.state || '요청', box = el('div', 'signcard' + (state === '끝' ? ' done' : state === '거둠' ? ' off' : ''));
+    box.appendChild(el('span', 'sn', '✍ ' + (st.doc || '서명할 문서')));
+    if (state === '요청') { var b = el('button', '', '서명하기'); b.type = 'button'; b.addEventListener('click', function () { signOpen(sid, ''); }); box.appendChild(b); box.appendChild(el('div', 'ss', '내용을 끝까지 보신 뒤 서명해 주세요.')); }
+    else if (state === '서명함') { var b2 = el('button', '', finishing[sid] ? '마무리 중…' : '마무리하기'); b2.type = 'button'; b2.disabled = !!finishing[sid]; b2.addEventListener('click', function () { signFinish(sid, false); }); box.appendChild(b2); box.appendChild(el('div', 'ss', '서명은 전달되었습니다. 서명본을 만드는 중입니다.')); }
+    else if (state === '끝') { var b3 = el('button', '', '서명본 보기'); b3.type = 'button'; b3.addEventListener('click', function () { if (SV && SV.pdfUrl && SV.sid === sid) { saveUrl(SV.pdfUrl, SV.doc + '_서명본.pdf'); } else tip('서명본은 세무사에게 전달되었습니다. 필요하시면 세무사에게 사본을 부탁해 주세요.'); }); box.appendChild(b3); box.appendChild(el('div', 'ss', '서명을 마쳤습니다 · ' + (st.doneAt ? ymd(st.doneAt) + ' ' + hm(st.doneAt) : ''))); }
+    else box.appendChild(el('div', 'ss', '세무사가 거둔 요청입니다.'));
+    return box;
+  }
+  function saveUrl(url, name) { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  function u8(b64) { var bin = atob(b64), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return arr; }
+  function u8b64(arr) { var s = '', k = 0x8000; for (var i = 0; i < arr.length; i += k) s += String.fromCharCode.apply(null, arr.subarray(i, i + k)); return btoa(s); }
+  var pdfReady = null;
+  function needPdfLib() { pdfReady = pdfReady || loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js').catch(function (e) { pdfReady = null; throw e; }); return pdfReady; }
+  function signOpen(sid, dob) {
+    tip('서명할 문서를 여는 중입니다…');
+    api('eum_sign_get', { token: token, sid: sid, dob: dob || '' }).then(function (r) {
+      show($('tip'), false);
+      if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
+      if (r && r.needDob) return askDob(r.message || '서명할 문서는 생년월일을 한 번 확인하고 엽니다.', function (v) { signOpen(sid, v); });
+      if (!r || !r.ok) return tip((r && r.message) || '문서를 열지 못했습니다.');
+      if (r.state === '끝') { signStates[sid] = Object.assign(signStates[sid] || {}, { state: '끝' }); draw(); return tip('이미 서명을 마친 문서입니다.'); }
+      if (r.state === '서명함') { var fv = {}; ((r.audit && r.audit.fields) || []).forEach(function (x) { fv[x.i] = x.value; }); SV = { sid: sid, doc: r.doc, pages: r.pages, spots: r.spots, sig: r.sig ? 'data:image/png;base64,' + r.sig : '', audit: r.audit, fields: fv }; return signBuild(); }
+      SV = { sid: sid, doc: r.doc, pages: r.pages, spots: r.spots || [], sig: '', fields: {} };
+      signShow();
+    }).catch(function () { tip('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); });
+  }
+  function signShow() {
+    $('svTitle').textContent = '「' + SV.doc + '」 서명';
+    var wrap = $('svPages'); wrap.innerHTML = '';
+    SV.pages.forEach(function (p, i) {
+      var pg = el('div', 'pg'), im = el('img', 'pi'); im.src = 'data:image/jpeg;base64,' + p; im.alt = SV.doc + ' ' + (i + 1) + '쪽'; pg.appendChild(im);
+      SV.spots.forEach(function (sp, si) {
+        if (sp.p !== i) return;
+        var txt = sp.k === 'text', b = el('button', txt ? 'spot txt' : 'spot'); b.type = 'button'; b.setAttribute('data-si', si);
+        b.style.left = (sp.x / 210 * 100) + '%'; b.style.top = (sp.y / 297 * 100) + '%'; b.style.width = (sp.w / 210 * 100) + '%'; b.style.height = (sp.h / 297 * 100) + '%';
+        b.addEventListener('click', txt ? function () { var inp = $('svIn' + si); if (inp) inp.focus(); } : padOpen); pg.appendChild(b);
+      });
+      wrap.appendChild(pg);
+    });
+    // 고객이 적을 칸 — 아래 줄에 입력칸, 적는 대로 문서의 그 자리에 보인다
+    var rows = $('svFillRows'); rows.innerHTML = ''; var anyTxt = false;
+    SV.spots.forEach(function (sp, si) {
+      if (sp.k !== 'text') return; anyTxt = true;
+      var lb = el('span', '', sp.label || '적을 칸'), inp = el('input'); inp.type = 'text'; inp.id = 'svIn' + si; inp.maxLength = 120; inp.autocomplete = 'off';
+      inp.placeholder = /생년월일/.test(sp.label) ? '예: 1970.03.15' : /연락처|전화/.test(sp.label) ? '예: 010-1234-5678' : '';
+      inp.addEventListener('input', function () { SV.fields[si] = this.value; signSync(); });
+      rows.appendChild(lb); rows.appendChild(inp);
+    });
+    show($('svFill'), anyTxt);
+    $('svAgree').checked = false; $('svMsg').textContent = ''; signSync();
+    show($('signv'), true); wrap.scrollTop = 0;
+  }
+  function signSync() {
+    var left = [];
+    Array.prototype.forEach.call($('svPages').querySelectorAll('.spot'), function (b) {
+      var si = Number(b.getAttribute('data-si')), sp = SV.spots[si] || {};
+      if (sp.k === 'text') { var v = String(SV.fields[si] || '').trim(); b.textContent = v || sp.label + ' — 아래에 적어 주세요'; b.classList.toggle('ok', !!v); if (!v) left.push(sp.label); return; }
+      b.innerHTML = ''; b.classList.toggle('ok', !!SV.sig);
+      if (SV.sig) { var im = el('img'); im.src = SV.sig; im.alt = '서명'; b.appendChild(im); } else b.textContent = '여기에 서명';
+    });
+    $('svDraw').textContent = SV.sig ? '서명 다시 쓰기' : '서명 쓰기';
+    $('svSend').disabled = !(SV.sig && $('svAgree').checked && !left.length);
+    if (left.length && SV.sig && $('svAgree').checked) $('svMsg').textContent = '아직 적지 않은 칸: ' + left.join('·');
+    else if (($('svAgree').checked && /^아래 확인·동의에 체크/.test($('svMsg').textContent)) || (!left.length && /^아직 적지 않은 칸/.test($('svMsg').textContent))) $('svMsg').textContent = ''; // 체크·적기를 마치면 안내 글을 걷는다(시험에서 남아 있던 것)
+  }
+  $('svAgree').addEventListener('change', signSync);
+  $('svDraw').addEventListener('click', padOpen);
+  $('svClose').addEventListener('click', function () { show($('signv'), false); });
+  // 서명 칸 — 손가락·펜·마우스로. 다 쓰면 잉크 둘레만 잘라 바탕이 투명한 그림으로
+  var pad = { strokes: [], cur: null };
+  function padOpen() {
+    pad.strokes = []; pad.cur = null; padDraw(); show($('padv'), true);
+  }
+  function padDraw() {
+    var c = $('padc'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+    x.strokeStyle = '#0D1B3D'; x.lineCap = 'round'; x.lineJoin = 'round';
+    pad.strokes.forEach(function (st) { x.lineWidth = 7; x.beginPath(); st.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); if (st.length === 1) x.lineTo(st[0][0] + 0.1, st[0][1]); x.stroke(); });
+  }
+  function padPt(e) { var c = $('padc'), r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; }
+  $('padc').addEventListener('pointerdown', function (e) { e.preventDefault(); try { this.setPointerCapture(e.pointerId); } catch (x) {} pad.cur = [padPt(e)]; pad.strokes.push(pad.cur); padDraw(); });
+  $('padc').addEventListener('pointermove', function (e) { if (!pad.cur) return; e.preventDefault(); pad.cur.push(padPt(e)); padDraw(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { $('padc').addEventListener(t, function () { pad.cur = null; }); });
+  $('padClear').addEventListener('click', function () { pad.strokes = []; padDraw(); });
+  $('padCancel').addEventListener('click', function () { show($('padv'), false); });
+  $('padOk').addEventListener('click', function () {
+    var n = 0; pad.strokes.forEach(function (s) { n += s.length; });
+    if (n < 6) return tip('서명이 너무 짧습니다. 성함을 쓰듯 서명해 주세요.');
+    var x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    pad.strokes.forEach(function (s) { s.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }); });
+    var m = 8, src = $('padc'), w = Math.max(10, Math.round(x1 - x0 + m * 2)), h = Math.max(10, Math.round(y1 - y0 + m * 2));
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(src, Math.round(x0 - m), Math.round(y0 - m), w, h, 0, 0, w, h);
+    SV.sig = c.toDataURL('image/png'); show($('padv'), false); signSync();
+    if (!$('svAgree').checked) $('svMsg').textContent = '아래 확인·동의에 체크하시면 「서명 보내기」를 누를 수 있습니다.'; signSync();
+  });
+  $('svSend').addEventListener('click', function () {
+    if (!SV || !SV.sig || !$('svAgree').checked) return;
+    var b = this; b.disabled = true; $('svMsg').textContent = '서명을 보내는 중입니다…';
+    api('eum_sign_put', { token: token, sid: SV.sid, sig: SV.sig.split(',')[1], agree: true, fields: SV.fields, ua: navigator.userAgent.slice(0, 120) }).then(function (r) {
+      if (r && r.auth === false) { show($('signv'), false); return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); }
+      if (!r || !r.ok) { b.disabled = false; $('svMsg').textContent = (r && r.message) || '보내지 못했습니다. 다시 눌러 주세요.'; return; }
+      SV.audit = r.audit; signStates[SV.sid] = Object.assign(signStates[SV.sid] || {}, { state: '서명함', doc: SV.doc }); draw();
+      signBuild();
+    }).catch(function () { b.disabled = false; $('svMsg').textContent = '연결이 고르지 않습니다. 다시 눌러 주세요.'; });
+  });
+  // 서명 기록 쪽 — 글자는 이 기기의 글꼴로 그림에 그려 넣는다(PDF에 한글 글꼴을 따로 싣지 않게)
+  function auditPage(a, sigUrl) {
+    return new Promise(function (res) {
+      var W = 1240, H = 1754, c = document.createElement('canvas'); c.width = W; c.height = H;
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+      var F = "'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif";
+      x.fillStyle = '#0D1B3D'; x.font = '700 52px ' + F; x.textAlign = 'center'; x.fillText('서 명 기 록', W / 2, 190);
+      x.fillStyle = '#C8A244'; x.fillRect(150, 230, W - 300, 4);
+      var rows = [['문서', a.doc + (a.pages ? ' (' + a.pages + '쪽)' : '')], ['서명하신 분', a.name || ''], ['본인 확인', '휴대폰 ' + (a.phone || '') + ' 인증번호 확인 (이음챗)'], ['서명 요청', a.sentWhen || ''], ['서명한 때', (a.when || '') + ' (한국 시각)'], ['접속 기기 표시', a.dev || ''], ['요청 번호', a.sid || '']];
+      (a.fields || []).forEach(function (f) { rows.push(['직접 적은 칸', f.label + ': ' + String(f.value).slice(0, 34)]); });
+      x.textAlign = 'left'; var y = 320;
+      rows.forEach(function (r) { x.fillStyle = '#6B5310'; x.font = '500 30px ' + F; x.fillText(r[0], 170, y); x.fillStyle = '#22293A'; x.font = '400 32px ' + F; x.fillText(String(r[1]), 470, y); y += rows.length > 9 ? 50 : 72; });
+      x.fillStyle = '#6B5310'; x.font = '500 30px ' + F; x.fillText('원본 문서 고유값', 170, y); x.fillStyle = '#22293A'; x.font = '400 24px monospace';
+      var hsh = String(a.hash || ''); x.fillText('SHA-256 ' + hsh.slice(0, 32), 470, y); x.fillText('        ' + hsh.slice(32), 470, y + 34); y += 120;
+      x.fillStyle = '#6B5310'; x.font = '500 30px ' + F; x.fillText('서명', 170, y);
+      x.strokeStyle = '#E3DFD6'; x.lineWidth = 2; x.strokeRect(470, y - 40, 560, 240);
+      var note = ['이 문서는 이음세무컨설팅 이음챗에서 휴대폰 본인 확인을 거쳐 손으로 그린 서명으로', '전자적 방식으로 서명되었습니다(「전자서명법」 제3조). 원본 문서와 이 서명 기록은', '이음세무컨설팅이 함께 보관합니다. 원본 문서 고유값은 서명 요청 때 만든 원본 PDF의 값입니다.'];
+      var done = function () { x.fillStyle = '#4A5266'; x.font = '400 26px ' + F; note.forEach(function (t, i) { x.fillText(t, 170, y + 300 + i * 44); }); x.fillStyle = '#7A8194'; x.font = '400 24px ' + F; x.textAlign = 'center'; x.fillText('이음세무컨설팅 · netax.kr', W / 2, H - 120); res(c.toDataURL('image/jpeg', 0.9)); };
+      if (!sigUrl) return done();
+      var im = new Image(); im.onload = function () { var k = Math.min(520 / im.width, 200 / im.height, 3); x.drawImage(im, 470 + (560 - im.width * k) / 2, y - 40 + (240 - im.height * k) / 2, im.width * k, im.height * k); done(); }; im.onerror = done; im.src = sigUrl;
+    });
+  }
+  // 적은 글 → 바탕이 투명한 그림(그 자리 크기, mm당 12점). 칸에 안 들어가면 글자를 줄인다
+  function textPng(v, sp) {
+    var R = 12, c = document.createElement('canvas'); c.width = Math.round(sp.w * R); c.height = Math.round(sp.h * R);
+    var x = c.getContext('2d'), F = "'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif", size = Math.min(c.height * 0.62, 4.2 * R);
+    x.font = size + 'px ' + F; var w = x.measureText(v).width, room = c.width - 0.8 * R; if (w > room) { size = Math.max(2.2 * R, size * room / w); x.font = size + 'px ' + F; }
+    x.fillStyle = '#111'; x.textBaseline = 'middle'; x.fillText(v, 0.4 * R, c.height / 2, room);
+    return c.toDataURL('image/png');
+  }
+  // 서명본 PDF — 쪽 그림(A4) 위에 서명 자리마다 서명 그림, 끝에 서명 기록 쪽
+  function signBuild() {
+    var S = SV; if (!S) return;
+    finishing[S.sid] = true; draw(); $('svMsg').textContent = '서명본을 만드는 중입니다…';
+    var K = 72 / 25.4, PW = 210 * K, PH = 297 * K;
+    needPdfLib().then(function () {
+      if (!S.sig) throw new Error('서명 그림이 없습니다');
+      return Promise.all([PDFLib.PDFDocument.create(), auditPage(S.audit || {}, S.sig)]);
+    }).then(function (o) {
+      var doc = o[0], audUrl = o[1];
+      return doc.embedPng(u8(S.sig.split(',')[1])).then(function (sigImg) {
+        var chain = Promise.resolve();
+        S.pages.forEach(function (p, i) {
+          chain = chain.then(function () { return doc.embedJpg(u8(p)); }).then(function (img) {
+            var pg = doc.addPage([PW, PH]); pg.drawImage(img, { x: 0, y: 0, width: PW, height: PH });
+            var txts = [];
+            S.spots.forEach(function (sp, si) {
+              if (sp.p !== i) return;
+              if (sp.k === 'text') { txts.push({ sp: sp, v: String(S.fields[si] || '') }); return; }
+              var bw = sp.w * K, bh = sp.h * K, k = Math.min(bw / sigImg.width, bh / sigImg.height), w = sigImg.width * k, h = sigImg.height * k;
+              pg.drawImage(sigImg, { x: sp.x * K + (bw - w) / 2, y: PH - (sp.y * K + bh) + (bh - h) / 2, width: w, height: h });
+            });
+            // 고객이 적은 칸 — 글자를 그림으로 그려 그 자리에(한글 글꼴을 PDF에 따로 싣지 않게)
+            var tc = Promise.resolve();
+            txts.forEach(function (t) { tc = tc.then(function () { return doc.embedPng(u8(textPng(t.v, t.sp).split(',')[1])); }).then(function (ti) { pg.drawImage(ti, { x: t.sp.x * K, y: PH - (t.sp.y + t.sp.h) * K, width: t.sp.w * K, height: t.sp.h * K }); }); });
+            return tc;
+          });
+        });
+        return chain.then(function () { return doc.embedJpg(u8(audUrl.split(',')[1])); }).then(function (aimg) {
+          doc.addPage([PW, PH]).drawImage(aimg, { x: 0, y: 0, width: PW, height: PH });
+          doc.setTitle(S.doc + ' 서명본'); doc.setProducer('이음챗'); doc.setCreator('이음세무컨설팅');
+          return doc.save();
+        });
+      });
+    }).then(function (bytes) {
+      S.pdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      return api('eum_sign_done', { token: token, sid: S.sid, pdf: u8b64(bytes) });
+    }).then(function (r) {
+      finishing[S.sid] = false;
+      if (r && r.auth === false) { show($('signv'), false); return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); }
+      if (!r || !r.ok) { draw(); $('svMsg').textContent = (r && r.message) || '서명본을 보내지 못했습니다. 대화방의 「마무리하기」를 눌러 주세요.'; return; }
+      signStates[S.sid] = Object.assign(signStates[S.sid] || {}, { state: '끝', doc: S.doc, doneAt: Date.now() }); SV = S;
+      show($('signv'), false); draw(); toBottom(); fastUntil = Date.now() + 120000; read(true);
+      sheet('<h2>서명을 마쳤습니다</h2><p>「' + S.doc.replace(/[<>&"]/g, '') + '」 서명본이 세무사에게 전달되었습니다.</p><p>서명본(PDF)을 이 기기에도 저장해 두실 수 있습니다.</p><button class="btn" type="button" id="svSave">서명본 저장</button><button class="btn ghost" type="button" id="svOk">닫기</button>');
+      $('svSave').addEventListener('click', function () { saveUrl(S.pdfUrl, S.doc + '_서명본.pdf'); });
+      $('svOk').addEventListener('click', closeSheet);
+    }).catch(function () { finishing[S.sid] = false; draw(); $('svMsg').textContent = '서명본을 만들지 못했습니다. 대화방의 「마무리하기」를 눌러 다시 해 주세요.'; tip('서명은 전달되었습니다. 「마무리하기」를 눌러 서명본을 마저 보내 주세요.'); });
+  }
+  function signFinish(sid) { if (finishing[sid]) return; signOpen(sid, ''); }
+  // 서명은 했는데 서명본을 못 보낸 채 끊긴 것 — 방을 열면 한 번 저절로 마무리
+  var autoTried = {};
+  function signAutoFinish() { Object.keys(signStates).forEach(function (sid) { if (signStates[sid].state === '서명함' && !autoTried[sid] && !finishing[sid]) { autoTried[sid] = true; signOpen(sid, ''); } }); }
 
   // 어두운 화면 켜고 끄기 — html.dark · 이 기기에 기억(eum_theme) · 브라우저 위쪽 띠 색도 같이
   function setTheme(dark) {
