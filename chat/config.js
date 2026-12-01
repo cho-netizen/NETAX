@@ -12,3 +12,15 @@ async function callGas(payload) {
   });
   return res.json();
 }
+
+// [2026-12-01] 빠른 길 — 세무사님 「고객화면에서 느리면 절대로 용납할 수 없는 거다」. 넥스 서버는 부를 때마다 5~10초라
+// 새 글 읽기·글 보내기만 작은 서버(관리 서버, 1~2초)로 먼저 보낸다. 10초 안에 답이 없거나 { fallback:true }면 넥스 서버로 다시(index.html api).
+const FAST_URL = 'https://script.google.com/macros/s/AKfycbxnruhEVQURJupt1eM7K8Iyn_EDDwSJ6mcmdvQhGqxF7rxB1VLxZkxJMi5jAYuj8e9woQ/exec';
+async function callFast(payload) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const t = ctl ? setTimeout(function () { ctl.abort(); }, 10000) : 0;
+  try {
+    const res = await fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined });
+    return await res.json();
+  } finally { if (t) clearTimeout(t); }
+}

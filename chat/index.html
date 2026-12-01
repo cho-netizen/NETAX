@@ -40,6 +40,7 @@
   input:focus,textarea:focus{ outline:2px solid var(--gold); outline-offset:1px; border-color:var(--gold); }
   .btn{ width:100%; height:50px; border:0; border-radius:10px; background:var(--navy); color:#fff; font-size:16.5px; font-weight:700; margin-top:18px; }
   .btn:disabled{ opacity:.55; cursor:default; }
+  .btn.dim{ opacity:.55; }
   .btn.ghost{ background:#fff; color:var(--navy); border:1px solid #CFCABD; font-weight:500; height:44px; margin-top:10px; font-size:15px; }
   .msg{ min-height:22px; font-size:14px; color:var(--danger); margin-top:10px; }
   .msg.ok{ color:#2C6E49; }
@@ -224,7 +225,7 @@
   #signv .sf .row2{ display:flex; gap:8px; }
   #signv .sf .row2 .btn{ margin:0; flex:1; height:48px; }
   #signv .sf .row2 .btn.ghost{ flex:0 0 auto; padding:0 14px; width:auto; }
-  #signv .sf .smsg{ min-height:18px; font-size:13px; color:var(--danger); margin-top:6px; }
+  #signv .sf .smsg{ font-size:14px; font-weight:700; color:var(--danger); margin:0 0 8px; } #signv .sf .smsg:empty{ display:none; } /* [2026-12-01] 단추 위에 — 고객이 무엇이 남았는지 바로 보게 */
   #padv{ position:fixed; inset:0; z-index:40; background:rgba(13,27,61,.55); display:flex; align-items:center; justify-content:center; padding:10px; }
   #padv .pb{ width:100%; max-width:640px; background:#fff; border-radius:14px; padding:14px; }
   #padv h2{ font-size:16px; color:var(--navy); margin-bottom:4px; }
@@ -298,8 +299,8 @@
   <div class="sf">
     <div class="fill hide" id="svFill"><b>빈 칸을 적어 주세요</b><div class="fr" id="svFillRows"></div></div>
     <label><input type="checkbox" id="svAgree"><span>위 문서의 내용을 끝까지 읽고 확인했으며, 이음챗에서 손으로 그린 서명으로 서명(날인)하는 데 동의합니다.</span></label>
-    <div class="row2"><button type="button" class="btn ghost" id="svDraw">서명 쓰기</button><button type="button" class="btn" id="svSend" disabled>서명 보내기</button></div>
     <div class="smsg" id="svMsg" role="status"></div>
+    <div class="row2"><button type="button" class="btn ghost" id="svDraw">서명 쓰기</button><button type="button" class="btn dim" id="svSend">서명 보내기</button></div>
   </div>
 </div>
 <div id="padv" class="hide" role="dialog" aria-label="서명 쓰기">
@@ -311,7 +312,7 @@
   </div>
 </div>
 
-<script src="/chat/config.js"></script>
+<script src="/chat/config.js?v=20261201f"></script>
 <script>
 (function () {
   'use strict';
@@ -321,7 +322,18 @@
   var did = LS.get('eum_did'); if (!did) { did = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); LS.set('eum_did', did); }
   var msgs = [], byId = {}, lastAt = 0, timer = null, busyRead = false, fastUntil = 0, firstLoad = true, signStates = {};
 
-  function api(action, data) { return callGas(Object.assign({ action: action }, data || {})); }
+  // [2026-12-01] 새 글 읽기·글 보내기는 빠른 작은 서버(callFast — config.js)로 먼저, 안 되면 넥스 서버로 다시. 보낸 글의 마무리(세무사 알림)는 넥스 서버가 뒤에서
+  function api(action, data) {
+    var p = Object.assign({ action: action }, data || {});
+    if ((action === 'eum_read' || action === 'eum_send') && typeof callFast === 'function') {
+      return callFast(p).then(function (r) {
+        if (!r || r.fallback) return callGas(p);
+        if (action === 'eum_send' && r.ok && r.after) { try { callGas({ action: 'eum_after', token: p.token }).catch(function () {}); } catch (e) {} }
+        return r;
+      }, function () { return callGas(p); });
+    }
+    return callGas(p);
+  }
   function show(el, on) { el.classList.toggle('hide', !on); }
   function digits(s) { return String(s || '').replace(/\D/g, ''); }
 
@@ -373,12 +385,12 @@
     msgs = []; byId = {}; lastAt = 0; firstLoad = true; signStates = {}; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
     read(); startPoll(); installBand();
   }
-  function startPoll() { stopPoll(); timer = setInterval(function () { if (document.hidden) return; read(); }, 5000); }
+  function startPoll() { stopPoll(); timer = setInterval(function () { if (document.hidden) return; read(); }, 2500); }
   function stopPoll() { if (timer) clearInterval(timer); timer = null; }
   var lastReadAt = 0;
   function read(force) {
     if (!token || busyRead) return;
-    var gap = Date.now() < fastUntil ? 5000 : 15000; // 방금 주고받았으면 5초마다, 아니면 15초마다
+    var gap = Date.now() < fastUntil ? 2500 : 8000; // [2026-12-01] 방금 주고받았으면 2.5초마다, 아니면 8초마다(빠른 서버라 가벼움)
     if (!force && Date.now() - lastReadAt < gap - 300) return;
     busyRead = true; lastReadAt = Date.now();
     var askSigns = msgs.some(function (m) { return m.sign; }) ? 1 : 0;
@@ -580,10 +592,14 @@
   function u8b64(arr) { var s = '', k = 0x8000; for (var i = 0; i < arr.length; i += k) s += String.fromCharCode.apply(null, arr.subarray(i, i + k)); return btoa(s); }
   var pdfReady = null;
   function needPdfLib() { pdfReady = pdfReady || loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js').catch(function (e) { pdfReady = null; throw e; }); return pdfReady; }
+  var opening = null;
   function signOpen(sid, dob) {
+    if (opening) return tip('서명할 문서를 여는 중입니다… 잠시만 기다려 주세요.'); // [2026-12-01] 여는 동안 다시 눌러 겹치지 않게
+    var t0 = Date.now(); opening = setInterval(function () { tip('서명할 문서를 여는 중입니다… (' + Math.round((Date.now() - t0) / 1000) + '초)'); }, 1000);
     tip('서명할 문서를 여는 중입니다…');
+    var stopOpen = function () { if (opening) { clearInterval(opening); opening = null; } show($('tip'), false); };
     api('eum_sign_get', { token: token, sid: sid, dob: dob || '' }).then(function (r) {
-      show($('tip'), false);
+      stopOpen();
       if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
       if (r && r.needDob) return askDob(r.message || '서명할 문서는 생년월일을 한 번 확인하고 엽니다.', function (v) { signOpen(sid, v); });
       if (!r || !r.ok) return tip((r && r.message) || '문서를 열지 못했습니다.');
@@ -591,7 +607,7 @@
       if (r.state === '서명함') { var fv = {}; ((r.audit && r.audit.fields) || []).forEach(function (x) { fv[x.i] = x.value; }); SV = { sid: sid, doc: r.doc, pages: r.pages, spots: r.spots, sig: r.sig ? 'data:image/png;base64,' + r.sig : '', audit: r.audit, fields: fv }; return signBuild(); }
       SV = { sid: sid, doc: r.doc, pages: r.pages, spots: r.spots || [], sig: '', fields: {} };
       signShow();
-    }).catch(function () { tip('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); });
+    }).catch(function () { stopOpen(); tip('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); });
   }
   function signShow() {
     $('svTitle').textContent = '「' + SV.doc + '」 서명';
@@ -619,6 +635,7 @@
     $('svAgree').checked = false; $('svMsg').textContent = ''; signSync();
     show($('signv'), true); wrap.scrollTop = 0;
   }
+  function signNeed() { var need = []; if (SV.left && SV.left.length) need.push('적을 칸(' + SV.left.join('·') + ')을 적어 주세요'); if (!SV.sig) need.push('「서명 쓰기」를 눌러 서명해 주세요'); if (!$('svAgree').checked) need.push('「확인·동의」 네모에 체크해 주세요'); return need; }
   function signSync() {
     var left = [];
     Array.prototype.forEach.call($('svPages').querySelectorAll('.spot'), function (b) {
@@ -628,7 +645,8 @@
       if (SV.sig) { var im = el('img'); im.src = SV.sig; im.alt = '서명'; b.appendChild(im); } else b.textContent = '여기에 서명';
     });
     $('svDraw').textContent = SV.sig ? '서명 다시 쓰기' : '서명 쓰기';
-    $('svSend').disabled = !(SV.sig && $('svAgree').checked && !left.length);
+    SV.left = left; $('svSend').classList.toggle('dim', !(SV.sig && $('svAgree').checked && !left.length));
+    if (SV.needShown) { var nd = signNeed(); $('svMsg').textContent = nd.length ? nd.join(' / ') : '이제 「서명 보내기」를 눌러 주세요.'; if (!nd.length) SV.needShown = false; return; } // [2026-12-01] 흐려도 눌리게 — 누르면 무엇이 남았는지 알려 줌(고객이 「서명이 안 된다」)
     if (left.length && SV.sig && $('svAgree').checked) $('svMsg').textContent = '아직 적지 않은 칸: ' + left.join('·');
     else if (($('svAgree').checked && /^아래 확인·동의에 체크/.test($('svMsg').textContent)) || (!left.length && /^아직 적지 않은 칸/.test($('svMsg').textContent))) $('svMsg').textContent = ''; // 체크·적기를 마치면 안내 글을 걷는다(시험에서 남아 있던 것)
   }
@@ -663,7 +681,9 @@
     if (!$('svAgree').checked) $('svMsg').textContent = '아래 확인·동의에 체크하시면 「서명 보내기」를 누를 수 있습니다.'; signSync();
   });
   $('svSend').addEventListener('click', function () {
-    if (!SV || !SV.sig || !$('svAgree').checked) return;
+    if (!SV) return;
+    var need = signNeed(); SV.needShown = !!need.length;
+    if (need.length) { $('svMsg').textContent = need.join(' / '); tip(need[0]); if (SV.left && SV.left.length) { var f0 = $('svFillRows').querySelector('input'); Array.prototype.some.call($('svFillRows').querySelectorAll('input'), function (i) { if (!i.value.trim()) { f0 = i; return true; } }); if (f0) f0.focus(); } return; }
     var b = this; b.disabled = true; $('svMsg').textContent = '서명을 보내는 중입니다…';
     api('eum_sign_put', { token: token, sid: SV.sid, sig: SV.sig.split(',')[1], agree: true, fields: SV.fields, ua: navigator.userAgent.slice(0, 120) }).then(function (r) {
       if (r && r.auth === false) { show($('signv'), false); return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); }
