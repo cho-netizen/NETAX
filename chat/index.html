@@ -177,6 +177,21 @@
   html.dark #tip{ background:#2C2715; color:#E6D49A; }
   html.dark .veil{ background:rgba(0,0,0,.6); }
   html.dark .sheet, html.dark .sheet .item{ background:#1B2130; color:#E7EAF1; }
+  /* [2026-12-01] 바탕화면에 설치 · 카톡 안에서 열었을 때 — 대화방(카톡은 들어가기 화면도) 맨 위 띠 */
+  #band{ flex:none; margin:8px 10px 0; background:#fff; border:1.5px solid var(--gold); border-radius:10px; padding:9px 12px 10px; font-size:14px; line-height:1.55; color:var(--ink); }
+  #band b{ color:var(--navy); }
+  #band ol{ margin:4px 0 2px 20px; padding:0; }
+  #band .bb{ display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
+  #band .bb button{ height:34px; padding:0 13px; border:1px solid #B08A2A; background:#F3E3B8; color:var(--navy); border-radius:8px; font-size:14px; font-weight:700; }
+  #band .bb button.g{ background:#fff; border-color:#CFCABD; color:#4A5266; font-weight:500; }
+  #band .note{ font-size:12.5px; color:var(--mute); margin-top:3px; }
+  .sheet ol{ margin:6px 0 6px 22px; padding:0; font-size:14.5px; color:#4A5266; }
+  .sheet ol li{ margin:3px 0; }
+  html.dark #band{ background:#1B2130; color:#E7EAF1; border-color:var(--gold); }
+  html.dark #band b{ color:#F3E7C8; }
+  html.dark #band .bb button{ background:#3A3318; color:#F3E7C8; }
+  html.dark #band .bb button.g{ background:#2A3142; color:#E7EAF1; border-color:#56617B; }
+  html.dark .sheet ol{ color:#C3CADA; }
 </style>
 <script>try { if (localStorage.getItem('eum_theme') === 'dark') document.documentElement.className = 'dark'; } catch (e) {}</script>
 </head>
@@ -187,6 +202,7 @@
     <a class="home" id="homeLink" href="/" title="이음세무컨설팅 홈페이지로">홈페이지로</a>
     <button id="menuBtn" class="hide">메뉴</button>
   </header>
+  <div id="band" class="hide" role="region" aria-label="안내"></div>
 
   <!-- 들어가기: 처음 한 번, 그리고 30일 넘게 들어오지 않았을 때(넥스 서버 EumChat.js의 EUM_IDLE_DAYS_ — 그 숫자를 바꾸면 아래 작은 글의 「30일」도 같이).
        [2026-12-01] 두 안내 글을 그 규칙에 맞춤 — 위 글은 세무사님이 정하신 문장 그대로 -->
@@ -243,7 +259,7 @@
 
   // ── 들어가기 ──────────────────────────────────────────
   function gate(msg) {
-    stopPoll(); token = ''; LS.del('eum_token');
+    stopPoll(); token = ''; LS.del('eum_token'); if (band.kind === 'install') hideBand();
     show($('chat'), false); $('chat').style.display = 'none'; show($('gate'), true); show($('menuBtn'), false);
     $('sub').textContent = '';
     show($('f1'), true); show($('f2'), false); $('code').value = '';
@@ -287,7 +303,7 @@
     show($('gate'), false); show($('chat'), true); $('chat').style.display = 'flex'; show($('menuBtn'), true);
     $('sub').textContent = myName ? myName + ' 님' : '';
     msgs = []; byId = {}; lastAt = 0; firstLoad = true; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
-    read(); startPoll();
+    read(); startPoll(); installBand();
   }
   function startPoll() { stopPoll(); timer = setInterval(function () { if (document.hidden) return; read(); }, 5000); }
   function stopPoll() { if (timer) clearInterval(timer); timer = null; }
@@ -297,7 +313,7 @@
     var gap = Date.now() < fastUntil ? 5000 : 15000; // 방금 주고받았으면 5초마다, 아니면 15초마다
     if (!force && Date.now() - lastReadAt < gap - 300) return;
     busyRead = true; lastReadAt = Date.now();
-    api('eum_read', { token: token, after: lastAt }).then(function (r) {
+    api('eum_read', { token: token, after: lastAt, app: standalone() ? 1 : 0 }).then(function (r) {
       busyRead = false;
       if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
       if (!r || !r.ok) return;
@@ -486,7 +502,7 @@
   // ── 더 보기 ───────────────────────────────────────────
   $('menuBtn').addEventListener('click', function () {
     var dark = document.documentElement.classList.contains('dark');
-    sheet('<h2>메뉴</h2><button class="item" id="mFiles">받은 파일 모아 보기</button><button class="item" id="mTheme">' + (dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기') + '</button><button class="item" id="mHome">홈 화면에 추가하는 법</button><button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
+    sheet('<h2>메뉴</h2><button class="item" id="mFiles">받은 파일 모아 보기</button><button class="item" id="mTheme">' + (dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기') + '</button>' + (standalone() ? '' : '<button class="item" id="mHome">바탕화면에 설치</button>') + '<button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
     $('mClose').addEventListener('click', closeSheet);
     // [2026-11-30] 어두운 화면·밝은 화면 고르기 — 이 기기에 기억한다
     $('mTheme').addEventListener('click', function () { setTheme(!dark); closeSheet(); });
@@ -501,11 +517,7 @@
       });
       $('mClose2').addEventListener('click', closeSheet);
     });
-    $('mHome').addEventListener('click', function () {
-      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      sheet('<h2>홈 화면에 추가</h2><p>' + (ios ? '사파리 아래의 「공유」 단추를 누르고 「홈 화면에 추가」를 고르세요.' : '브라우저의 ⋮ 메뉴에서 「홈 화면에 추가」(또는 「앱 설치」)를 고르세요.') + '</p><p>그러면 휴대폰 바탕에 「이음챗」이 생겨, 눌러서 바로 들어올 수 있습니다.</p><button class="btn ghost" id="mClose3">닫기</button>');
-      $('mClose3').addEventListener('click', closeSheet);
-    });
+    if ($('mHome')) $('mHome').addEventListener('click', function () { closeSheet(); installHow(); });
     $('mOut').addEventListener('click', function () {
       sheet('<h2>다른 분으로 들어가기</h2><p>이 기기에 기억해 둔 확인을 지우고, 다른 분의 휴대폰 번호로 다시 확인합니다. 지금까지의 대화는 그대로 남아 있습니다.</p><button class="btn" id="mOut2">확인을 지우고 다시 들어가기</button><button class="btn ghost" id="mClose4">그만두기</button>');
       $('mClose4').addEventListener('click', closeSheet);
@@ -513,8 +525,98 @@
     });
   });
 
-  // 카카오톡 같은 앱 속 창은 파일 고르기가 막히는 때가 있다 — 알려만 준다
-  if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV/i.test(navigator.userAgent)) { tip('사진이 안 올라가면 크롬·사파리 같은 기본 브라우저로 열어 주세요.'); }
+  // ── 바탕화면에 설치 · 카톡 안에서 열었을 때 ─────────────────────
+  // [2026-12-01] 계획서 총괄관리자/_기록/이음챗_앱설치_계획서_20261201.html(둘째 판) — 세무사님 「모두 고치고 커푸배하라」(권장안 ㉠~㉣).
+  //   설치 띠는 본인 확인을 마친 대화방에서만(㉠). 「다음에」는 30일 뒤 한 번 더, 두 번이면 다시 안 띄움(㉡) — 메뉴 「바탕화면에 설치」는 늘.
+  //   안드로이드·PC는 브라우저가 「설치할 수 있다」(beforeinstallprompt)고 알려 줄 때만 띠 — 이미 설치했으면 알려 주지 않으므로 안 뜬다.
+  //   아이폰·아이패드는 애플이 설치 단추를 열어 주지 않아 차례 안내. 카톡 안에서 열면 들어오자마자 「기본 브라우저로 열기」 띠(㉢).
+  var UA = navigator.userAgent;
+  var IS_IOS = /iphone|ipad|ipod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // 요즘 아이패드 사파리는 맥으로 자기를 알린다
+  var IN_KAKAO = /KAKAOTALK/i.test(UA);
+  var IN_APP = IN_KAKAO || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(UA);
+  var IS_SAMSUNG = /SamsungBrowser/i.test(UA);
+  var IS_ANDROID = /Android/i.test(UA);
+  var IS_IOS_SAFARI = IS_IOS && !IN_APP && !/CriOS|FxiOS|EdgiOS|Whale|NAVER/i.test(UA);
+  var CHAT_URL = 'https://netax.kr/chat/';
+  var band = { kind: '' };
+  var installEvt = null;
+  function standalone() {
+    try { if (navigator.standalone === true) return true; return !!(window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches)); } catch (e) { return false; }
+  }
+  function hideBand() { band.kind = ''; show($('band'), false); $('band').innerHTML = ''; }
+  function showBand(kind, html) { band.kind = kind; $('band').innerHTML = html; show($('band'), true); }
+  function laterOk() { // ㉡ 「다음에」 — 한 번이면 30일 뒤, 두 번이면 다시 안 띄움
+    var v = {}; try { v = JSON.parse(LS.get('eum_inst_later') || '{}') || {}; } catch (e) { v = {}; }
+    var n = Number(v.n || 0); if (n >= 2) return false; if (n === 1) return Date.now() - Number(v.at || 0) > 30 * 86400000; return true;
+  }
+  function later(final) {
+    var v = {}; try { v = JSON.parse(LS.get('eum_inst_later') || '{}') || {}; } catch (e) { v = {}; }
+    LS.set('eum_inst_later', JSON.stringify({ n: final ? 2 : Number(v.n || 0) + 1, at: Date.now() })); hideBand();
+  }
+  var IOS_STEPS = '<ol><li>주소창 옆 <b>⋯</b>을 누르세요 (⋯가 없으면 <b>공유</b> 단추 — 네모에 위 화살표)</li><li><b>공유</b></li><li><b>홈 화면에 추가</b></li><li>「웹 앱으로 열기」를 켠 채 <b>추가</b></li></ol>';
+  var IOS_NOTE = '바탕화면 「이음챗」으로 처음 들어오시면 본인 확인을 한 번 더 합니다.';
+  function installBand() {
+    if (!token || standalone() || IN_APP || band.kind === 'inapp' || !laterOk()) return;
+    if (installEvt) {
+      showBand('install', '<b>바탕화면에 이음챗 놓기</b><div>다음부터 홈페이지를 거치지 않고 바로 들어오실 수 있습니다.</div><div class="bb"><button type="button" id="bdGo">설치</button><button type="button" class="g" id="bdLater">다음에</button></div>');
+      $('bdGo').addEventListener('click', doInstall);
+    } else if (IS_IOS_SAFARI) {
+      showBand('install', '<b>바탕화면에 이음챗 놓기</b>' + IOS_STEPS + '<div class="note">' + IOS_NOTE + '</div><div class="bb"><button type="button" id="bdOk">알겠습니다</button><button type="button" class="g" id="bdLater">다음에</button></div>');
+      $('bdOk').addEventListener('click', function () { later(true); });
+    } else if (IS_IOS) {
+      showBand('install', '<b>바탕화면에 이음챗 놓기</b><div>주소창 옆 <b>공유</b> 단추(네모에 위 화살표) → <b>홈 화면에 추가</b></div><div class="note">' + IOS_NOTE + '</div><div class="bb"><button type="button" id="bdOk">알겠습니다</button><button type="button" class="g" id="bdLater">다음에</button></div>');
+      $('bdOk').addEventListener('click', function () { later(true); });
+    } else return; // 설치 알림이 오지 않는 브라우저 — 띠 없이 메뉴에만
+    $('bdLater').addEventListener('click', function () { later(false); });
+  }
+  function doInstall() {
+    var e = installEvt; if (!e) return installHow();
+    installEvt = null; hideBand();
+    try {
+      e.prompt();
+      e.userChoice.then(function (c) { if (c && c.outcome === 'accepted') LS.set('eum_installed', String(Date.now())); else later(false); }).catch(function () {});
+    } catch (x) { installHow(); }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if ($('chat') && !$('chat').classList.contains('hide')) installBand(); });
+  window.addEventListener('appinstalled', function () { installEvt = null; if (band.kind === 'install') hideBand(); LS.set('eum_installed', String(Date.now())); });
+  function installHow() { // 메뉴 「바탕화면에 설치」 — 바로 설치할 수 있으면 설치 창, 아니면 이 기기 차례
+    if (installEvt) return doInstall();
+    if (IN_APP) return inappSheet();
+    var how;
+    if (IS_IOS_SAFARI) how = IOS_STEPS + '<p>' + IOS_NOTE + '</p>';
+    else if (IS_IOS) how = '<ol><li>주소창 옆 <b>공유</b> 단추(네모에 위 화살표)</li><li><b>홈 화면에 추가</b></li></ol><p>' + IOS_NOTE + '</p>';
+    else if (IS_SAMSUNG) how = '<ol><li>아래 <b>≡</b> 메뉴</li><li><b>현재 페이지 추가</b></li><li><b>홈 화면</b></li></ol>';
+    else if (IS_ANDROID) how = '<ol><li>오른쪽 위 <b>⋮</b> 메뉴</li><li><b>홈 화면에 추가</b> (또는 <b>앱 설치</b>)</li></ol>';
+    else how = '<ol><li>주소창 오른쪽 끝의 <b>설치</b> 아이콘, 또는 브라우저 메뉴의 <b>앱 설치</b></li></ol>';
+    sheet('<h2>바탕화면에 설치</h2>' + how + '<p>그러면 바탕화면에 「이음챗」이 생겨, 눌러서 바로 들어오실 수 있습니다.</p><button class="btn ghost" id="mClose3">닫기</button>');
+    $('mClose3').addEventListener('click', closeSheet);
+  }
+  function openOutside() { // 카톡 안 → 기본 브라우저. 카톡이 받아 주는 바깥 열기 주소(공식 문서는 없음 — 안 넘어가면 주소 복사)
+    if (IN_KAKAO) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(CHAT_URL); return; }
+    copyUrl();
+  }
+  function say(t) { if ($('chat').classList.contains('hide')) gmsg(t, true); else tip(t); } // 들어가기 화면에서는 알림 줄이 안 보여 그 화면 글 자리에
+  function copyUrl() {
+    var done = function () { say('주소를 복사했습니다. 크롬·사파리 같은 브라우저 주소창에 붙여 넣어 여세요.'); };
+    var fallback = function () {
+      try { var t = document.createElement('textarea'); t.value = CHAT_URL; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); var okc = document.execCommand('copy'); t.remove(); if (okc) return done(); } catch (e) {}
+      say('주소 netax.kr/chat 을 브라우저 주소창에 적어 여세요.');
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(CHAT_URL).then(done, fallback); } catch (e) {}
+    fallback();
+  }
+  function inappSheet() {
+    sheet('<h2>기본 브라우저로 열기</h2><p>' + (IN_KAKAO ? '카톡' : '이 앱') + ' 안에서는 바탕화면 설치가 안 되고, 사진 보내기가 막힐 수 있습니다. 크롬·삼성 인터넷·사파리 같은 기본 브라우저로 여세요.</p>' + (IN_KAKAO ? '<button class="btn" id="mOutside">기본 브라우저로 열기</button>' : '') + '<button class="btn ghost" id="mCopy">주소 복사</button><button class="btn ghost" id="mClose5">닫기</button>');
+    if ($('mOutside')) $('mOutside').addEventListener('click', function () { closeSheet(); openOutside(); });
+    $('mCopy').addEventListener('click', function () { closeSheet(); copyUrl(); });
+    $('mClose5').addEventListener('click', closeSheet);
+  }
+  if (IN_APP && !standalone()) { // ㉢ 들어오자마자 맨 위(들어가기 화면에서도)
+    showBand('inapp', '<b>' + (IN_KAKAO ? '카톡' : '앱') + ' 안에서 여셨습니다</b><div>사진 보내기·바탕화면 설치가 잘 되도록 휴대폰 기본 브라우저로 여세요.</div><div class="bb">' + (IN_KAKAO ? '<button type="button" id="bdOut">기본 브라우저로 열기</button>' : '') + '<button type="button"' + (IN_KAKAO ? ' class="g"' : '') + ' id="bdCopy">주소 복사</button><button type="button" class="g" id="bdX">닫기</button></div>');
+    if ($('bdOut')) $('bdOut').addEventListener('click', openOutside);
+    $('bdCopy').addEventListener('click', copyUrl);
+    $('bdX').addEventListener('click', hideBand);
+  }
 
   if (token) enter(); else gate('');
 })();
