@@ -312,7 +312,7 @@
   </div>
 </div>
 
-<script src="/chat/config.js?v=20261201g"></script>
+<script src="/chat/config.js?v=20261201h"></script>
 <script>
 (function () {
   'use strict';
@@ -339,7 +339,7 @@
 
   // ── 들어가기 ──────────────────────────────────────────
   function gate(msg) {
-    stopPoll(); token = ''; LS.del('eum_token'); if (band.kind === 'install') hideBand();
+    stopPoll(); fbStop(); token = ''; LS.del('eum_token'); if (band.kind === 'install') hideBand();
     show($('chat'), false); $('chat').style.display = 'none'; show($('gate'), true); show($('menuBtn'), false);
     $('sub').textContent = '';
     show($('f1'), true); show($('f2'), false); $('code').value = '';
@@ -383,7 +383,7 @@
     show($('gate'), false); show($('chat'), true); $('chat').style.display = 'flex'; show($('menuBtn'), true);
     $('sub').textContent = myName ? myName + ' 님' : '';
     msgs = []; byId = {}; lastAt = 0; firstLoad = true; signStates = {}; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
-    read(); startPoll(); installBand();
+    read(); startPoll(); installBand(); fbStart();
   }
   // [2026-12-01 최고 속도] 세무사님 「카카오채널과 같은 속도감 … 작동이 멈춘 것으로 오해하는 일이 생기면 절대 안된다」 —
   //  예전엔 2.5~8초마다 「새 글 있나?」를 물어 세무사 답이 뜨기까지 길게는 10초. 이제 빠른 서버에 「새 글이 오면 알려 달라」고 물어 두고
@@ -428,6 +428,7 @@
       var added = false, fromTax = false;
       (r.list || []).forEach(function (m) {
         if (m.at > lastAt) lastAt = m.at;
+        if (byId[m.id] && byId[m.id].live) { var lv = byId[m.id]; lv.live = false; lv.at = m.at; lv.files = m.files; lv.sign = m.sign; added = true; return; } // [2026-12-01] 실시간으로 먼저 뜬 글 — 서버 줄로 바꿔 끼움
         if (byId[m.id]) { if (byId[m.id].local) { byId[m.id].local = false; byId[m.id].files = m.files; byId[m.id].state = 'ok'; added = true; } return; }
         // 내가 보낸 글이 「보냈음」 답보다 새 글 알림으로 먼저 왔으면 — 보내는 중인 그 말풍선에 붙인다(겹쳐 두 번 보이지 않게)
         var mine = m.who === 'me' && !(m.files || []).length ? msgs.filter(function (x) { return x.local && !x.jobs && x.state === 'sending' && x.text === m.text; })[0] : null;
@@ -503,13 +504,65 @@
     if (m.state === 'fail') m.at = Date.now();
     m.state = 'sending'; draw();
     setTimeout(function () { if (m.state === 'sending') draw(); }, 2600); // 2.5초 넘게 걸리면 그때 「보내는 중」
-    api('eum_send', { token: token, text: m.text }).then(function (r) {
+    if (!m.mid) m.mid = newMid();
+    fbPut(m); // [2026-12-01 파이어베이스] 세무사님 화면에 곧바로(0.3~0.5초) — 장부(시트)는 아래 서버가 같은 글 번호로
+    api('eum_send', { token: token, text: m.text, mid: m.mid }).then(function (r) {
       if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
       if (!r || !r.ok) { m.state = 'fail'; m.why = r && r.message; draw(); if (r && r.message) tip(r.message); return; }
       settle(m, r);
     }).catch(function () { m.state = 'fail'; draw(); });
   }
   function retry(m) { if (m.jobs) pushFiles(m); else pushText(m); }
+
+  // ── [2026-12-01 파이어베이스 실시간] 세무사님 「권장대로 구현하라」 ───────────────
+  //  출입증 서버(config.js EUM_FB.tokenUrl)가 이 기기표의 방이 실시간 길을 쓰는지 알려 준다. 쓰면 파이어베이스를 불러와
+  //  세무사 글을 듣는다(오는 순간 뜸). 내가 보내는 글은 파이어베이스에도 같은 번호로 써서 세무사님 화면에 곧바로 뜬다.
+  //  안 되면(출입증 못 받음·불러오기 실패) 조용히 지금 길(새 글 기다려 받기)만 — 그 길은 늘 같이 돈다(파일·알림 글도 그 길로 옴).
+  var FB = { on: false, busy: false, db: null, pid: '', unsub: null };
+  function newMid() { var r = ''; while (r.length < 6) r += Math.random().toString(36).slice(2); return 'm' + Date.now().toString(36) + r.slice(0, 6); }
+  function fbScript(src) { return new Promise(function (ok, no) { var e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); }); }
+  function fbLoad() {
+    if (window.firebase && firebase.firestore) return Promise.resolve();
+    var b = EUM_FB.sdk; return fbScript(b + 'firebase-app-compat.js').then(function () { return Promise.all([fbScript(b + 'firebase-auth-compat.js'), fbScript(b + 'firebase-firestore-compat.js')]); });
+  }
+  function fbStart() {
+    if (typeof EUM_FB !== 'object' || !EUM_FB || !token || FB.on || FB.busy || typeof fetch !== 'function') return;
+    FB.busy = true; var tok = token;
+    fetch(EUM_FB.tokenUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'c', token: tok }) }).then(function (r) { return r.json(); }).then(function (r) {
+      if (tok !== token || !r || !r.ok || !r.fb || !r.token || !r.config) throw 0;
+      return fbLoad().then(function () {
+        var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(r.config);
+        var au = firebase.auth(app); // 출입증은 이 창 안에만(기기에 남기지 않음 — 열 때마다 출입증 서버에서 새로)
+        return au.setPersistence(firebase.auth.Auth.Persistence.NONE).then(function () { return au.signInWithCustomToken(r.token); }).then(function () {
+          if (tok !== token) throw 0;
+          FB.db = firebase.firestore(app); FB.pid = r.pid; FB.on = true; fbListen();
+        });
+      });
+    }).catch(function () {}).then(function () { FB.busy = false; });
+  }
+  function fbListen() {
+    var since = Date.now() - 120000;
+    FB.unsub = FB.db.collection('rooms').doc(FB.pid).collection('msgs').where('at', '>', since).orderBy('at').onSnapshot(function (snap) {
+      var got = [];
+      snap.docChanges().forEach(function (ch) { if (ch.type !== 'added') return; var d = ch.doc.data(); if (d.w === 't' && !byId[ch.doc.id]) got.push({ id: ch.doc.id, at: Number(d.at) || Date.now(), who: 'tax', text: String(d.t || ''), files: [], state: 'ok', live: true }); });
+      if (!got.length) return;
+      var stick = nearBottom();
+      got.forEach(function (m) { msgs.push(m); byId[m.id] = m; }); // 장부 차례(lastAt)는 건드리지 않는다 — 서버 줄이 오면 그것으로 바꿔 끼움
+      draw(); if (stick) toBottom(); fastUntil = Date.now() + 120000;
+    }, function () { fbStop(); });
+  }
+  function fbPut(m) {
+    if (!FB.on || !FB.db || !m.text) return;
+    try {
+      var at = Date.now(), room = FB.db.collection('rooms').doc(FB.pid);
+      room.collection('msgs').doc(m.mid).set({ w: 'c', t: m.text, at: at }).catch(function () {});
+      room.set({ at: at, w: 'c' }).catch(function () {});
+    } catch (e) {}
+  }
+  function fbStop() {
+    if (FB.unsub) { try { FB.unsub(); } catch (e) {} } FB.unsub = null; FB.on = false; FB.db = null; FB.pid = '';
+    try { if (window.firebase && firebase.apps.length) firebase.auth().signOut().catch(function () {}); } catch (e) {}
+  }
   function tip(t) { var e = $('tip'); e.textContent = t; show(e, true); clearTimeout(tip.t); tip.t = setTimeout(function () { show(e, false); }, 6000); }
 
   // ── 사진·파일 보내기 ─────────────────────────────────────
