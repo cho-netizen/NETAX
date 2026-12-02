@@ -212,12 +212,25 @@
   #signv .spot img{ max-width:100%; max-height:100%; }
   #signv .spot.txt{ justify-content:flex-start; padding:0 4px; border-color:#2B4A8E; background:rgba(214,228,255,.6); color:#1A2B4D; font-weight:500; white-space:nowrap; overflow:hidden; animation:none; }
   #signv .spot.txt.ok{ border:1px dashed rgba(43,74,142,.35); background:transparent; color:#111; }
+  /* [2026-12-02] 고를 자리 — 「동의합니다」·「동의하지 않습니다」를 누르는 칸. 고른 쪽 네모에 ✓, 다른 쪽은 테두리 없음 */
+  #signv .spot.pick{ border:2px dashed #2B4A8E; background:rgba(214,228,255,.45); border-radius:4px; animation:none; justify-content:flex-start; }
+  #signv .spot.pick.ok{ border-color:transparent; background:transparent; }
+  #signv .spot.pick.on{ border:2px solid #2B4A8E; background:rgba(214,228,255,.35); }
+  #signv .spot.pick .mk{ position:absolute; top:0; bottom:0; display:none; align-items:center; justify-content:center; color:#111; font-weight:900; font-size:clamp(10px,2.6vw,17px); line-height:1; }
+  #signv .spot.pick.on .mk{ display:flex; }
   #signv .fill{ margin:0 0 8px; }
   #signv .fill b{ display:block; font-size:13.5px; color:var(--navy); margin-bottom:4px; }
   #signv .fill .fr{ display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center; }
   #signv .fill .fr span{ font-size:14px; color:#4A5266; white-space:nowrap; }
   #signv .fill input{ height:40px; font-size:16px; }
   html.dark #signv .fill b{ color:#F3E7C8; } html.dark #signv .fill .fr span{ color:#C3CADA; }
+  /* [2026-12-02] 고를 것 — 항목 이름 아래 큰 단추 둘(문서 위 작은 칸과 같은 값) */
+  #signv .fill .pr{ display:flex; flex-direction:column; gap:6px; }
+  #signv .fill .pr .pk{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  #signv .fill .pr .pk span{ flex:1 1 100%; font-size:14px; color:#4A5266; }
+  #signv .fill .pr .pk button{ flex:1 1 0; height:38px; font-size:15px; border:1.5px solid #B08A2A; background:#fff; color:#22293A; border-radius:8px; }
+  #signv .fill .pr .pk button.on{ background:#2B4A8E; border-color:#2B4A8E; color:#fff; font-weight:700; }
+  html.dark #signv .fill .pr .pk span{ color:#C3CADA; } html.dark #signv .fill .pr .pk button:not(.on){ background:#1A2440; color:#E8ECF5; }
   @keyframes signblink{ 50%{ background:rgba(255,214,102,.85); } }
   #signv .sf{ flex:none; background:#fff; border-top:2px solid var(--cream); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
   #signv .sf label{ display:flex; gap:8px; align-items:flex-start; margin:0 0 8px; font-size:14px; color:var(--ink); line-height:1.45; }
@@ -297,6 +310,7 @@
   <div class="sh"><b id="svTitle">서명할 문서</b><button type="button" id="svClose">닫기</button></div>
   <div class="pages" id="svPages"></div>
   <div class="sf">
+    <div class="fill hide" id="svPick"><b>항목마다 하나를 골라 주세요</b><div class="pr" id="svPickRows"></div></div>
     <div class="fill hide" id="svFill"><b>빈 칸을 적어 주세요</b><div class="fr" id="svFillRows"></div></div>
     <label><input type="checkbox" id="svAgree"><span>위 문서의 내용을 끝까지 읽고 확인했으며, 이음챗에서 손으로 그린 서명으로 서명(날인)하는 데 동의합니다.</span></label>
     <div class="smsg" id="svMsg" role="status"></div>
@@ -687,8 +701,8 @@
       if (r && r.needDob) return askDob(r.message || '서명할 문서는 생년월일을 한 번 확인하고 엽니다.', function (v) { signOpen(sid, v); });
       if (!r || !r.ok) return tip((r && r.message) || '문서를 열지 못했습니다.');
       if (r.state === '끝') { signStates[sid] = Object.assign(signStates[sid] || {}, { state: '끝' }); draw(); return tip('이미 서명을 마친 문서입니다.'); }
-      if (r.state === '서명함') { var fv = {}; ((r.audit && r.audit.fields) || []).forEach(function (x) { fv[x.i] = x.value; }); SV = { sid: sid, doc: r.doc, pages: r.pages, spots: r.spots, sig: r.sig ? 'data:image/png;base64,' + r.sig : '', audit: r.audit, fields: fv }; return signBuild(); }
-      SV = { sid: sid, doc: r.doc, pages: r.pages, spots: r.spots || [], sig: '', fields: {} };
+      if (r.state === '서명함') { var fv = {}, pv = {}; ((r.audit && r.audit.fields) || []).forEach(function (x) { fv[x.i] = x.value; }); ((r.audit && r.audit.picks) || []).forEach(function (x) { pv[x.i] = x.o; }); SV = { sid: sid, doc: r.doc, pages: r.pages, spots: r.spots, sig: r.sig ? 'data:image/png;base64,' + r.sig : '', audit: r.audit, fields: fv, picks: pv }; return signBuild(); }
+      SV = { sid: sid, doc: r.doc, pages: r.pages, spots: r.spots || [], sig: '', fields: {}, picks: {} };
       signShow();
     }).catch(function () { stopOpen(); tip('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); });
   }
@@ -699,6 +713,17 @@
       var pg = el('div', 'pg'), im = el('img', 'pi'); im.src = 'data:image/jpeg;base64,' + p; im.alt = SV.doc + ' ' + (i + 1) + '쪽'; pg.appendChild(im);
       SV.spots.forEach(function (sp, si) {
         if (sp.p !== i) return;
+        // [2026-12-02] 고를 자리(동의합니다 / 동의하지 않습니다) — 고를 것마다 누르는 칸. 누르면 그 네모에 ✓
+        if (sp.k === 'pick') {
+          (sp.opts || []).forEach(function (o, oi) {
+            var ob = el('button', 'spot pick'); ob.type = 'button'; ob.setAttribute('data-si', si); ob.setAttribute('data-oi', oi); ob.setAttribute('aria-label', (sp.label || '') + ' — ' + o.t);
+            ob.style.left = (o.x / 210 * 100) + '%'; ob.style.top = (o.y / 297 * 100) + '%'; ob.style.width = (o.w / 210 * 100) + '%'; ob.style.height = (o.h / 297 * 100) + '%';
+            var mk = el('span', 'mk', '✓'); mk.style.left = ((o.bx - o.x) / o.w * 100) + '%'; mk.style.width = (o.bs / o.w * 100) + '%'; ob.appendChild(mk);
+            ob.addEventListener('click', function () { SV.picks[si] = oi; signSync(); });
+            pg.appendChild(ob);
+          });
+          return;
+        }
         var txt = sp.k === 'text', b = el('button', txt ? 'spot txt' : 'spot'); b.type = 'button'; b.setAttribute('data-si', si);
         b.style.left = (sp.x / 210 * 100) + '%'; b.style.top = (sp.y / 297 * 100) + '%'; b.style.width = (sp.w / 210 * 100) + '%'; b.style.height = (sp.h / 297 * 100) + '%';
         b.addEventListener('click', txt ? function () { var inp = $('svIn' + si); if (inp) inp.focus(); } : padOpen); pg.appendChild(b);
@@ -715,20 +740,32 @@
       rows.appendChild(lb); rows.appendChild(inp);
     });
     show($('svFill'), anyTxt);
+    // [2026-12-02] 고를 것 — 아래 줄에 큰 단추(휴대폰에서 문서 위 칸이 작아도 누르기 쉽게). 누르면 문서의 그 네모에 ✓
+    var prows = $('svPickRows'); prows.innerHTML = ''; var anyPick = false;
+    SV.spots.forEach(function (sp, si) {
+      if (sp.k !== 'pick') return; anyPick = true;
+      var row = el('div', 'pk'); row.appendChild(el('span', '', sp.label || '고를 칸'));
+      (sp.opts || []).forEach(function (o, oi) { var b = el('button', '', o.t); b.type = 'button'; b.setAttribute('data-psi', si); b.setAttribute('data-poi', oi); b.addEventListener('click', function () { SV.picks[si] = oi; signSync(); }); row.appendChild(b); });
+      prows.appendChild(row);
+    });
+    show($('svPick'), anyPick);
     $('svAgree').checked = false; $('svMsg').textContent = ''; signSync();
     show($('signv'), true); wrap.scrollTop = 0;
   }
-  function signNeed() { var need = []; if (SV.left && SV.left.length) need.push('적을 칸(' + SV.left.join('·') + ')을 적어 주세요'); if (!SV.sig) need.push('「서명 쓰기」를 눌러 서명해 주세요'); if (!$('svAgree').checked) need.push('「확인·동의」 네모에 체크해 주세요'); return need; }
+  function signNeed() { var need = []; if (SV.leftPick && SV.leftPick.length) need.push('고르실 것(' + SV.leftPick.join('·') + ')에서 하나를 눌러 주세요'); if (SV.left && SV.left.length) need.push('적을 칸(' + SV.left.join('·') + ')을 적어 주세요'); if (!SV.sig) need.push('「서명 쓰기」를 눌러 서명해 주세요'); if (!$('svAgree').checked) need.push('「확인·동의」 네모에 체크해 주세요'); return need; }
   function signSync() {
-    var left = [];
+    var left = [], leftPick = [];
+    SV.spots.forEach(function (sp, si) { if (sp.k === 'pick' && !(SV.picks[si] >= 0)) leftPick.push(sp.label || '고를 칸'); });
+    Array.prototype.forEach.call($('svPickRows').querySelectorAll('button'), function (b) { b.classList.toggle('on', SV.picks[Number(b.getAttribute('data-psi'))] === Number(b.getAttribute('data-poi'))); });
     Array.prototype.forEach.call($('svPages').querySelectorAll('.spot'), function (b) {
       var si = Number(b.getAttribute('data-si')), sp = SV.spots[si] || {};
+      if (sp.k === 'pick') { var on = SV.picks[si] === Number(b.getAttribute('data-oi')); b.classList.toggle('on', on); b.classList.toggle('ok', SV.picks[si] >= 0); return; }
       if (sp.k === 'text') { var v = String(SV.fields[si] || '').trim(); b.textContent = v || sp.label + ' — 아래에 적어 주세요'; b.classList.toggle('ok', !!v); if (!v) left.push(sp.label); return; }
       b.innerHTML = ''; b.classList.toggle('ok', !!SV.sig);
       if (SV.sig) { var im = el('img'); im.src = SV.sig; im.alt = '서명'; b.appendChild(im); } else b.textContent = '여기에 서명';
     });
     $('svDraw').textContent = SV.sig ? '서명 다시 쓰기' : '서명 쓰기';
-    SV.left = left; $('svSend').classList.toggle('dim', !(SV.sig && $('svAgree').checked && !left.length));
+    SV.left = left; SV.leftPick = leftPick; $('svSend').classList.toggle('dim', !(SV.sig && $('svAgree').checked && !left.length && !leftPick.length));
     if (SV.needShown) { var nd = signNeed(); $('svMsg').textContent = nd.length ? nd.join(' / ') : '이제 「서명 보내기」를 눌러 주세요.'; if (!nd.length) SV.needShown = false; return; } // [2026-12-01] 흐려도 눌리게 — 누르면 무엇이 남았는지 알려 줌(고객이 「서명이 안 된다」)
     if (left.length && SV.sig && $('svAgree').checked) $('svMsg').textContent = '아직 적지 않은 칸: ' + left.join('·');
     else if (($('svAgree').checked && /^아래 확인·동의에 체크/.test($('svMsg').textContent)) || (!left.length && /^아직 적지 않은 칸/.test($('svMsg').textContent))) $('svMsg').textContent = ''; // 체크·적기를 마치면 안내 글을 걷는다(시험에서 남아 있던 것)
@@ -768,7 +805,7 @@
     var need = signNeed(); SV.needShown = !!need.length;
     if (need.length) { $('svMsg').textContent = need.join(' / '); tip(need[0]); if (SV.left && SV.left.length) { var f0 = $('svFillRows').querySelector('input'); Array.prototype.some.call($('svFillRows').querySelectorAll('input'), function (i) { if (!i.value.trim()) { f0 = i; return true; } }); if (f0) f0.focus(); } return; }
     var b = this; b.disabled = true; $('svMsg').textContent = '서명을 보내는 중입니다…';
-    api('eum_sign_put', { token: token, sid: SV.sid, sig: SV.sig.split(',')[1], agree: true, fields: SV.fields, ua: navigator.userAgent.slice(0, 120) }).then(function (r) {
+    api('eum_sign_put', { token: token, sid: SV.sid, sig: SV.sig.split(',')[1], agree: true, fields: SV.fields, picks: SV.picks, ua: navigator.userAgent.slice(0, 120) }).then(function (r) {
       if (r && r.auth === false) { show($('signv'), false); return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); }
       if (!r || !r.ok) { b.disabled = false; $('svMsg').textContent = (r && r.message) || '보내지 못했습니다. 다시 눌러 주세요.'; return; }
       SV.audit = r.audit; signStates[SV.sid] = Object.assign(signStates[SV.sid] || {}, { state: '서명함', doc: SV.doc }); draw();
@@ -785,6 +822,7 @@
       x.fillStyle = '#C8A244'; x.fillRect(150, 230, W - 300, 4);
       var rows = [['문서', a.doc + (a.pages ? ' (' + a.pages + '쪽)' : '')], ['서명하신 분', a.name || ''], ['본인 확인', '휴대폰 ' + (a.phone || '') + ' 인증번호 확인 (이음챗)'], ['서명 요청', a.sentWhen || ''], ['서명한 때', (a.when || '') + ' (한국 시각)'], ['접속 기기 표시', a.dev || ''], ['요청 번호', a.sid || '']];
       (a.fields || []).forEach(function (f) { rows.push(['직접 적은 칸', f.label + ': ' + String(f.value).slice(0, 34)]); });
+      (a.picks || []).forEach(function (f) { rows.push(['고른 것', String(f.label).slice(0, 18) + ': ' + String(f.value).slice(0, 14)]); }); // [2026-12-02] 동의합니다 / 동의하지 않습니다
       x.textAlign = 'left'; var y = 320;
       rows.forEach(function (r) { x.fillStyle = '#6B5310'; x.font = '500 30px ' + F; x.fillText(r[0], 170, y); x.fillStyle = '#22293A'; x.font = '400 32px ' + F; x.fillText(String(r[1]), 470, y); y += rows.length > 9 ? 50 : 72; });
       x.fillStyle = '#6B5310'; x.font = '500 30px ' + F; x.fillText('원본 문서 고유값', 170, y); x.fillStyle = '#22293A'; x.font = '400 24px monospace';
@@ -803,6 +841,13 @@
     var x = c.getContext('2d'), F = "'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif", size = Math.min(c.height * 0.62, 4.2 * R);
     x.font = size + 'px ' + F; var w = x.measureText(v).width, room = c.width - 0.8 * R; if (w > room) { size = Math.max(2.2 * R, size * room / w); x.font = size + 'px ' + F; }
     x.fillStyle = '#111'; x.textBaseline = 'middle'; x.fillText(v, 0.4 * R, c.height / 2, room);
+    return c.toDataURL('image/png');
+  }
+  // [2026-12-02] 고른 네모에 찍을 ✓ — 글꼴 없이 선으로 그린 바탕 투명 그림
+  function checkPng() {
+    var c = document.createElement('canvas'); c.width = c.height = 96; var x = c.getContext('2d');
+    x.strokeStyle = '#111'; x.lineWidth = 12; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(18, 52); x.lineTo(40, 74); x.lineTo(80, 22); x.stroke();
     return c.toDataURL('image/png');
   }
   // 서명본 PDF — 쪽 그림(A4) 위에 서명 자리마다 서명 그림, 끝에 서명 기록 쪽
@@ -824,12 +869,16 @@
             S.spots.forEach(function (sp, si) {
               if (sp.p !== i) return;
               if (sp.k === 'text') { txts.push({ sp: sp, v: String(S.fields[si] || '') }); return; }
+              if (sp.k === 'pick') { var po = (sp.opts || [])[(S.picks || {})[si]]; if (po) txts.push({ mark: po }); return; } // [2026-12-02] 고른 네모에 ✓
               var bw = sp.w * K, bh = sp.h * K, k = Math.min(bw / sigImg.width, bh / sigImg.height), w = sigImg.width * k, h = sigImg.height * k;
               pg.drawImage(sigImg, { x: sp.x * K + (bw - w) / 2, y: PH - (sp.y * K + bh) + (bh - h) / 2, width: w, height: h });
             });
             // 고객이 적은 칸 — 글자를 그림으로 그려 그 자리에(한글 글꼴을 PDF에 따로 싣지 않게)
             var tc = Promise.resolve();
-            txts.forEach(function (t) { tc = tc.then(function () { return doc.embedPng(u8(textPng(t.v, t.sp).split(',')[1])); }).then(function (ti) { pg.drawImage(ti, { x: t.sp.x * K, y: PH - (t.sp.y + t.sp.h) * K, width: t.sp.w * K, height: t.sp.h * K }); }); });
+            txts.forEach(function (t) {
+              if (t.mark) { var m = t.mark, s = m.bs * 1.5; tc = tc.then(function () { return doc.embedPng(u8(checkPng().split(',')[1])); }).then(function (ci) { pg.drawImage(ci, { x: (m.bx + m.bs / 2 - s / 2) * K, y: PH - (m.by + m.bs / 2 + s / 2) * K, width: s * K, height: s * K }); }); return; }
+              tc = tc.then(function () { return doc.embedPng(u8(textPng(t.v, t.sp).split(',')[1])); }).then(function (ti) { pg.drawImage(ti, { x: t.sp.x * K, y: PH - (t.sp.y + t.sp.h) * K, width: t.sp.w * K, height: t.sp.h * K }); });
+            });
             return tc;
           });
         });
