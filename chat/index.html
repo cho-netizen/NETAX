@@ -533,7 +533,9 @@
   //  출입증 서버(config.js EUM_FB.tokenUrl)가 이 기기표의 방이 실시간 길을 쓰는지 알려 준다. 쓰면 파이어베이스를 불러와
   //  세무사 글을 듣는다(오는 순간 뜸). 내가 보내는 글은 파이어베이스에도 같은 번호로 써서 세무사님 화면에 곧바로 뜬다.
   //  안 되면(출입증 못 받음·불러오기 실패) 조용히 지금 길(새 글 기다려 받기)만 — 그 길은 늘 같이 돈다(파일·알림 글도 그 길로 옴).
-  var FB = { on: false, busy: false, db: null, pid: '', unsub: null };
+  //  [2026-12-02 무료 몫 지킴이] 파이어베이스 하루 무료 몫의 90%에 닿으면 출입증 서버가 스위치(ctl/fb)를 끈다 — 듣고 있던 화면도
+  //  곧바로 실시간 듣기를 멈추고 지금 길(새 글 기다려 받기)만 쓴다. 대화는 끊기지 않는다.
+  var FB = { on: false, busy: false, db: null, pid: '', unsub: null, ctl: null };
   function newMid() { var r = ''; while (r.length < 6) r += Math.random().toString(36).slice(2); return 'm' + Date.now().toString(36) + r.slice(0, 6); }
   function fbScript(src) { return new Promise(function (ok, no) { var e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); }); }
   function fbLoad() {
@@ -551,6 +553,7 @@
         return au.setPersistence(firebase.auth.Auth.Persistence.NONE).then(function () { return au.signInWithCustomToken(r.token); }).then(function () {
           if (tok !== token) throw 0;
           FB.db = firebase.firestore(app); FB.pid = r.pid; FB.on = true; fbListen();
+          FB.ctl = FB.db.collection('ctl').doc('fb').onSnapshot(function (s) { var d = s.exists ? s.data() : null; if (d && d.off === true) fbStop(); }, function () {});
         });
       });
     }).catch(function () {}).then(function () { FB.busy = false; });
@@ -575,7 +578,8 @@
     } catch (e) {}
   }
   function fbStop() {
-    if (FB.unsub) { try { FB.unsub(); } catch (e) {} } FB.unsub = null; FB.on = false; FB.db = null; FB.pid = '';
+    if (FB.unsub) { try { FB.unsub(); } catch (e) {} } FB.unsub = null;
+    if (FB.ctl) { try { FB.ctl(); } catch (e) {} } FB.ctl = null; FB.on = false; FB.db = null; FB.pid = '';
     try { if (window.firebase && firebase.apps.length) firebase.auth().signOut().catch(function () {}); } catch (e) {}
   }
   function tip(t) { var e = $('tip'); e.textContent = t; show(e, true); clearTimeout(tip.t); tip.t = setTimeout(function () { show(e, false); }, 6000); }
