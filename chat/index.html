@@ -1007,9 +1007,22 @@
     sheet('<h2>바탕화면에 설치</h2>' + how + '<p>그러면 바탕화면에 「이음챗」이 생겨, 눌러서 바로 들어오실 수 있습니다.</p><button class="btn ghost" id="mClose3">닫기</button>');
     $('mClose3').addEventListener('click', closeSheet);
   }
-  function openOutside() { // 카톡 안 → 기본 브라우저. 카톡이 받아 주는 바깥 열기 주소(공식 문서는 없음 — 안 넘어가면 주소 복사)
-    if (IN_KAKAO) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(CHAT_URL); return; }
-    copyUrl();
+  // [2026-12-02] 세무사님 「네이버앱에서 열었다. 다른 브라우저에서 열어도 되도록 고치고 커푸배하라」 — 카톡만 있던 바깥 열기를 모든 앱 안 브라우저로.
+  var APP_NAME = IN_KAKAO ? '카톡' : /NAVER\(inapp/i.test(UA) ? '네이버 앱' : /DaumApps/i.test(UA) ? '다음 앱' : /Instagram/i.test(UA) ? '인스타그램' : /FBAN|FBAV/i.test(UA) ? '페이스북' : /Line\//i.test(UA) ? '라인' : '이 앱';
+  var OUT_NOTE = '기본 브라우저에서 처음 들어오시면 본인 확인을 한 번 더 하고, 메뉴 › 바탕화면에 설치를 누르시면 됩니다.';
+  function openOutside() { // 앱 안 → 기본 브라우저. 카톡은 카톡 바깥 열기 주소, 안드로이드는 intent 주소, 아이폰은 사파리 주소(iOS 17부터) — 안 넘어가면 주소 복사
+    var url;
+    if (IN_KAKAO) url = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(CHAT_URL);
+    else if (IS_ANDROID) url = 'intent://' + CHAT_URL.replace(/^https:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+    else if (IS_IOS) url = 'x-safari-' + CHAT_URL;
+    if (!url) return copyUrl();
+    var left = false, onHide = function () { if (document.hidden) left = true; };
+    document.addEventListener('visibilitychange', onHide);
+    setTimeout(function () { // 1.8초 지나도 이 화면에 그대로 있으면 바깥으로 못 넘어간 것 — 주소 복사로
+      document.removeEventListener('visibilitychange', onHide);
+      if (!left && !document.hidden) copyUrl();
+    }, 1800);
+    location.href = url;
   }
   function say(t) { if ($('chat').classList.contains('hide')) gmsg(t, true); else tip(t); } // 들어가기 화면에서는 알림 줄이 안 보여 그 화면 글 자리에
   function copyUrl() {
@@ -1022,14 +1035,14 @@
     fallback();
   }
   function inappSheet() {
-    sheet('<h2>기본 브라우저로 열기</h2><p>' + (IN_KAKAO ? '카톡' : '이 앱') + ' 안에서는 바탕화면 설치가 안 되고, 사진 보내기가 막힐 수 있습니다. 크롬·삼성 인터넷·사파리 같은 기본 브라우저로 여세요.</p>' + (IN_KAKAO ? '<button class="btn" id="mOutside">기본 브라우저로 열기</button>' : '') + '<button class="btn ghost" id="mCopy">주소 복사</button><button class="btn ghost" id="mClose5">닫기</button>');
-    if ($('mOutside')) $('mOutside').addEventListener('click', function () { closeSheet(); openOutside(); });
+    sheet('<h2>여기서는 바탕화면 설치가 안 됩니다</h2><p>' + APP_NAME + ' 안에서 여셨습니다. ' + APP_NAME + ' 안에서는 바탕화면 설치가 안 되고, 사진 보내기도 막힐 수 있습니다. 아래 단추로 크롬·삼성 인터넷·사파리 같은 기본 브라우저에서 여세요.</p><p>' + OUT_NOTE + '</p><button class="btn" id="mOutside">기본 브라우저로 열기</button><button class="btn ghost" id="mCopy">주소 복사</button><button class="btn ghost" id="mClose5">닫기</button>');
+    $('mOutside').addEventListener('click', function () { closeSheet(); openOutside(); });
     $('mCopy').addEventListener('click', function () { closeSheet(); copyUrl(); });
     $('mClose5').addEventListener('click', closeSheet);
   }
   if (IN_APP && !standalone()) { // ㉢ 들어오자마자 맨 위(들어가기 화면에서도)
-    showBand('inapp', '<b>' + (IN_KAKAO ? '카톡' : '앱') + ' 안에서 여셨습니다</b><div>사진 보내기·바탕화면 설치가 잘 되도록 휴대폰 기본 브라우저로 여세요.</div><div class="bb">' + (IN_KAKAO ? '<button type="button" id="bdOut">기본 브라우저로 열기</button>' : '') + '<button type="button"' + (IN_KAKAO ? ' class="g"' : '') + ' id="bdCopy">주소 복사</button><button type="button" class="g" id="bdX">닫기</button></div>');
-    if ($('bdOut')) $('bdOut').addEventListener('click', openOutside);
+    showBand('inapp', '<b>' + APP_NAME + ' 안에서 여셨습니다</b><div>사진 보내기·바탕화면 설치가 잘 되도록 휴대폰 기본 브라우저로 여세요.</div><div class="bb"><button type="button" id="bdOut">기본 브라우저로 열기</button><button type="button" class="g" id="bdCopy">주소 복사</button><button type="button" class="g" id="bdX">닫기</button></div>');
+    $('bdOut').addEventListener('click', openOutside);
     $('bdCopy').addEventListener('click', copyUrl);
     $('bdX').addEventListener('click', hideBand);
   }
