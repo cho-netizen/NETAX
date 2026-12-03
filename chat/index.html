@@ -397,7 +397,7 @@
   function enter() {
     show($('gate'), false); show($('chat'), true); $('chat').style.display = 'flex'; show($('menuBtn'), true);
     $('sub').textContent = myName ? myName + ' 님' : '';
-    msgs = []; byId = {}; lastAt = 0; firstLoad = true; signStates = {}; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
+    msgs = []; byId = {}; lastAt = 0; firstLoad = true; signStates = {}; seenSent = 0; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
     read(); startPoll(); installBand(); fbStart();
   }
   // [2026-12-01 최고 속도] 세무사님 「카카오채널과 같은 속도감 … 작동이 멈춘 것으로 오해하는 일이 생기면 절대 안된다」 —
@@ -454,9 +454,29 @@
       if (added || firstLoad) { var stick = nearBottom() || firstLoad; draw(); if (stick) toBottom(); }
       if (fromTax && !firstLoad) fastUntil = Date.now() + 120000;
       firstLoad = false;
+      reportSeen();
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && token) { if (canWait()) waitLoop(); else read(true); } });
-  window.addEventListener('focus', function () { if (token) { if (canWait()) waitLoop(); else read(true); } });
+  // [2026-12-03] 세무사님 「고객이 읽었는지 확인하는 기능」 → 「권장대로 만들로 커푸배하라」 — 세무사 글을 화면이 보이는 동안 그렸으면
+  //  그 글의 때까지 「봤음」을 서버에 알린다(세무사님 화면에 「읽음 14:32」). 화면이 꺼져 있거나 다른 앱이 앞이면 알리지 않고, 다시 보일 때 알린다.
+  //  이 화면에는 세무사님이 읽었는지 보이지 않는다. 실시간으로 먼저 뜬 글은 서버 줄로 바뀐 뒤에 센다(서버 시각으로).
+  var seenSent = 0, seenTimer = null;
+  function seenNow() {
+    if (document.hidden) return 0;
+    var t = 0; msgs.forEach(function (m) { if (m.who === 'tax' && !m.local && !m.live && m.at > t) t = m.at; });
+    return t;
+  }
+  function reportSeen() {
+    clearTimeout(seenTimer);
+    seenTimer = setTimeout(function () {
+      var v = seenNow(), tok = token; if (!tok || !v || v <= seenSent) return;
+      var was = seenSent; seenSent = v;
+      var p = { action: 'eum_seen', token: tok, seen: v };
+      var go = typeof callFast === 'function' ? callFast(p).then(function (r) { return !r || r.fallback ? callGas(p) : r; }, function () { return callGas(p); }) : callGas(p);
+      go.then(function (r) { if ((!r || !r.ok) && seenSent === v) seenSent = was; }, function () { if (seenSent === v) seenSent = was; });
+    }, 700);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && token) { reportSeen(); if (canWait()) waitLoop(); else read(true); } });
+  window.addEventListener('focus', function () { if (token) { reportSeen(); if (canWait()) waitLoop(); else read(true); } });
 
   function nearBottom() { var l = $('list'); return l.scrollHeight - l.scrollTop - l.clientHeight < 80; }
   function toBottom() { var l = $('list'); l.scrollTop = l.scrollHeight; }
