@@ -353,6 +353,7 @@
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   var token = LS.get('eum_token') || '', myName = LS.get('eum_name') || '';
   var did = LS.get('eum_did'); if (!did) { did = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); LS.set('eum_did', did); }
+  var goneIds = {}; // [2026-12-17] 세무사가 회수한 글 번호 — 이미 그린 말풍선을 흔적 없이 걷고, 실시간으로 늦게 와도 다시 그리지 않는다
   var msgs = [], byId = {}, lastAt = 0, timer = null, busyRead = false, fastUntil = 0, firstLoad = true, signStates = {};
 
   // [2026-12-01] 새 글 읽기·글 보내기는 빠른 작은 서버(callFast — config.js)로 먼저, 안 되면 넥스 서버로 다시. 보낸 글의 마무리(세무사 알림)는 넥스 서버가 뒤에서
@@ -415,7 +416,7 @@
   function enter() {
     show($('gate'), false); show($('chat'), true); $('chat').style.display = 'flex'; show($('menuBtn'), true);
     $('sub').textContent = myName ? myName + ' 님' : '';
-    msgs = []; byId = {}; lastAt = 0; firstLoad = true; signStates = {}; seenSent = 0; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
+    msgs = []; byId = {}; goneIds = {}; lastAt = 0; firstLoad = true; signStates = {}; seenSent = 0; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
     read(); startPoll(); installBand(); fbStart();
   }
   // [2026-12-01 최고 속도] 세무사님 「카카오채널과 같은 속도감 … 작동이 멈춘 것으로 오해하는 일이 생기면 절대 안된다」 —
@@ -459,8 +460,10 @@
       if (!r || !r.ok) return;
       if (r.name && r.name !== myName) { myName = r.name; LS.set('eum_name', myName); $('sub').textContent = myName + ' 님'; }
       var added = false, fromTax = false;
+      if (dropGone(r.gone)) added = true;
       (r.list || []).forEach(function (m) {
         if (m.at > lastAt) lastAt = m.at;
+        if (goneIds[m.id]) return;
         if (byId[m.id] && byId[m.id].live) { var lv = byId[m.id]; lv.live = false; lv.at = m.at; lv.files = m.files; lv.sign = m.sign; added = true; return; } // [2026-12-01] 실시간으로 먼저 뜬 글 — 서버 줄로 바꿔 끼움
         if (byId[m.id]) { if (byId[m.id].local) { byId[m.id].local = false; byId[m.id].files = m.files; byId[m.id].state = 'ok'; added = true; } return; }
         // 내가 보낸 글이 「보냈음」 답보다 새 글 알림으로 먼저 왔으면 — 보내는 중인 그 말풍선에 붙인다(겹쳐 두 번 보이지 않게)
@@ -496,6 +499,17 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && token) { reportSeen(); if (canWait()) waitLoop(); else read(true); } });
   window.addEventListener('focus', function () { if (token) { reportSeen(); if (canWait()) waitLoop(); else read(true); } });
 
+  // [2026-12-17] 세무사님 「회수든 삭제든 정리하고 싶다」 / 「읽은 글도 흔적없이 없애는 것이 깔끔하지 않나?」 — 회수한 글은 읽었든 안 읽었든 흔적 없이 걷는다.
+  //  그 글의 파일을 보기 창에 열어 두었으면 창도 닫는다.
+  function dropGone(ids) {
+    var hit = false;
+    (ids || []).forEach(function (id) {
+      if (!id || goneIds[id] === 2) return; goneIds[id] = 2;
+      if (byId[id]) { var x = byId[id]; delete byId[id]; msgs = msgs.filter(function (m) { return m !== x; }); hit = true; }
+      try { if (PV && PV.file && PV.file.mid === id && typeof pvClose === 'function') pvClose(); } catch (e) {}
+    });
+    return hit;
+  }
   function nearBottom() { var l = $('list'); return l.scrollHeight - l.scrollTop - l.clientHeight < 80; }
   function toBottom() { var l = $('list'); l.scrollTop = l.scrollHeight; }
   function two(n) { return n < 10 ? '0' + n : '' + n; }
@@ -603,7 +617,9 @@
     var since = Date.now() - 120000;
     FB.unsub = FB.db.collection('rooms').doc(FB.pid).collection('msgs').where('at', '>', since).orderBy('at').onSnapshot(function (snap) {
       var got = [];
-      snap.docChanges().forEach(function (ch) { if (ch.type !== 'added') return; var d = ch.doc.data(); if (d.w === 't' && !byId[ch.doc.id]) got.push({ id: ch.doc.id, at: Number(d.at) || Date.now(), who: 'tax', text: String(d.t || ''), files: [], state: 'ok', live: true }); });
+      var gone = [];
+      snap.docChanges().forEach(function (ch) { if (ch.type === 'removed') { if (byId[ch.doc.id] && byId[ch.doc.id].who === 'tax') gone.push(ch.doc.id); return; } if (ch.type !== 'added') return; var d = ch.doc.data(); if (d.w === 't' && !byId[ch.doc.id] && !goneIds[ch.doc.id]) got.push({ id: ch.doc.id, at: Number(d.at) || Date.now(), who: 'tax', text: String(d.t || ''), files: [], state: 'ok', live: true }); });
+      if (gone.length && dropGone(gone)) { draw(); } // [2026-12-17] 세무사가 회수한 글 — 실시간 사본이 지워지면 곧바로 걷음
       if (!got.length) return;
       var stick = nearBottom();
       got.forEach(function (m) { msgs.push(m); byId[m.id] = m; }); // 장부 차례(lastAt)는 건드리지 않는다 — 서버 줄이 오면 그것으로 바꿔 끼움
@@ -702,7 +718,7 @@
       // [2026-12-17] PDF·사진은 이 화면 안 보기 창으로(휴대폰 PDF 앱이 없거나 기간이 끝나도 보임 · 다운로드 폴더의 옛 판과 섞이지 않음).
       //  그 밖 파일(한글·엑셀 등)만 예전처럼 휴대폰에 저장하고 어디에 저장됐는지 알린다
       var arr = u8(r.b64), v = fileVers()[id + '#' + idx] || { n: 1 }, nm = r.name || name, mime = r.mime || 'application/octet-stream';
-      var file = { name: nm, mime: mime, bytes: arr, save: verName(nm, v.n), ver: (v.n > 1 ? '수정 ' + (v.n - 1) : '') + (v.old ? (v.n > 1 ? ' · ' : '') + '지난 판' : '') };
+      var file = { mid: id, name: nm, mime: mime, bytes: arr, save: verName(nm, v.n), ver: (v.n > 1 ? '수정 ' + (v.n - 1) : '') + (v.old ? (v.n > 1 ? ' · ' : '') + '지난 판' : '') };
       if (/pdf/i.test(mime) || /\.pdf$/i.test(nm)) return pvOpen(file, 'pdf');
       if (/^image\//i.test(mime)) return pvOpen(file, 'img');
       pvSaveFile(file, true);
