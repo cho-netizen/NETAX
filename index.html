@@ -19,7 +19,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="이음세무컨설팅 NETAX">
 <meta property="og:url" content="https://netax.kr/">
-<meta property="og:image" content="https://card.netax.kr/assets/og-image.png">
+<meta property="og:image" content="https://netax.kr/card/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="canonical" href="https://netax.kr/">
@@ -386,7 +386,7 @@
     </div>
     <div class="nav-buttons">
       <button class="nav-btn room-btn" id="roomBtn" type="button" hidden>내 방으로</button>
-      <button class="nav-btn card-btn" onclick="gtag('event','click_card',{event_category:'engagement',event_label:'전자명함 이동'});location.href='https://card.netax.kr'">전자명함</button>
+      <button class="nav-btn card-btn" onclick="gtag('event','click_card',{event_category:'engagement',event_label:'전자명함 이동'});location.href='/card/'">전자명함</button>
     </div>
   </nav>
 </header>
@@ -603,8 +603,8 @@
     <div class="footer-content">
       <div class="footer-info">
         <div><strong>상호</strong> : 이음세무컨설팅</div>
-        <div><strong>사업자등록번호</strong> : 112-36-31504</div>
-        <div><strong>사업장</strong> : 경기도 안양시 동안구 시민대로 273, 효성인텔리안 215호</div>
+        <div><strong>사업자등록번호</strong> : <span data-o="bizno">112-36-31504</span></div>
+        <div><strong>사업장</strong> : <span data-o="addrFull">경기도 안양시 동안구 시민대로 273, 효성인텔리안 215호</span></div>
       </div>
       <div class="footer-links"><a id="privacyLink" role="button" tabindex="0">개인정보 처리방침</a></div>
       <div class="footer-copyright">© 2026 NETAX. All rights reserved.</div>
@@ -650,7 +650,7 @@
     <h3>6. 안전성 확보 조치</h3>
     <p>휴대폰 본인 확인, 기기별 접근 확인, 접근 권한 제한, 전송 구간 암호화, 접근 기록 보관을 합니다.</p>
     <h3>7. 개인정보 보호책임자</h3>
-    <p>대표 세무사 조종호 · 전화 031-342-9354 · 이메일 tax@netax.kr</p>
+    <p>대표 세무사 <span data-o="rep">조종호</span> · 전화 <span data-o="office">031-342-9354</span> · 이메일 <span data-o="email">tax@netax.kr</span></p>
     <p>개인정보 침해 신고·상담: 개인정보침해신고센터(국번 없이 118), 개인정보분쟁조정위원회(1833-6972)</p>
   </div>
 </div>
@@ -709,14 +709,20 @@
   $('privacyLink').addEventListener('keydown', function (e) { if (e.key === 'Enter') pOpen(); });
   $('privacyX').addEventListener('click', function () { pv.style.display = 'none'; });
   pv.addEventListener('click', function (e) { if (e.target === pv) pv.style.display = 'none'; });
+  // 명함 「상담 의뢰」 등 다른 쪽에서 #ask로 오면 의뢰 창부터
+  if (location.hash === '#ask') {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    document.getElementById('booking-modal').style.display = 'flex';
+  }
   // 본인 확인한 기기 — 열자마자 내 방(뒤로 누르면 소개)
-  if (hasTok() && !location.hash) {
+  else if (hasTok() && !location.hash) {
     try { history.replaceState({ intro: 1 }, ''); } catch (e) {}
     openWin(true);
   }
 })();
 </script>
 
+<script src="/shared/office.js?v=1"></script>
 <script>
 const BOOKING_API = "https://script.google.com/macros/s/AKfycbyFbvXiV6rSzCvhtc_T2WrzNF5ZxhOFWtSSsgzSavzPbjv4LBGhjXhu_Q2_8m-PDj8s/exec";
 // [2026.08] 통합 백엔드 인증 비밀값 — 서버(gs-backend)의 스크립트 속성 API_SECRET과 같은 값.
