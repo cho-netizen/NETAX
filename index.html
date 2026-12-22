@@ -668,8 +668,9 @@
   function hasTok() { try { return !!localStorage.getItem('eum_token'); } catch (e) { return false; } }
   function post(m) { try { fr.contentWindow.postMessage(Object.assign({ eumTop: 1 }, m), location.origin); } catch (e) {} }
   function count(name) { try { gtag('event', name, { event_category: 'engagement' }); } catch (e) {} }
-  function openWin(push) {
-    if (!fr.getAttribute('src')) fr.setAttribute('src', '/chat/?in=1');
+  function openWin(push, ask) {
+    if (!fr.getAttribute('src')) fr.setAttribute('src', '/chat/?in=1' + (ask ? '&ask=1' : ''));
+    else if (ask) post({ t: 'ask' }); // [2026-12-23 차례 2] 이미 떠 있는 창구면 의뢰 창만
     win.hidden = false; document.body.classList.add('win-on');
     if (push !== false && !(history.state && history.state.win)) { try { history.pushState({ win: 1 }, ''); } catch (e) {} }
     try { fr.focus(); } catch (e) {}
@@ -679,7 +680,8 @@
   window.addEventListener('popstate', function (e) { if (e.state && e.state.win) openWin(false); else closeWin(); });
   $('winBtn').addEventListener('click', function () { count('click_window'); openWin(); });
   roomBtn.addEventListener('click', function () { openWin(); });
-  $('askBtn').addEventListener('click', function () { count('click_ask'); document.getElementById('booking-modal').style.display = 'flex'; });
+  // [2026-12-23 차례 2] 「자문 의뢰」 = 창구 안 의뢰 창(본인 확인 뒤) — 옛 상담신청 창(booking-modal)은 열지 않음
+  $('askBtn').addEventListener('click', function () { count('click_ask'); openWin(true, true); });
   var home = function () { if (!win.hidden) toIntro(); else window.scrollTo({ top: 0, behavior: 'smooth' }); };
   $('brandHome').addEventListener('click', home);
   $('brandHome').addEventListener('keydown', function (e) { if (e.key === 'Enter') home(); });
@@ -692,6 +694,7 @@
     else if (d.t === 'intro') toIntro();
     else if (d.t === 'in') roomBtn.hidden = false;
     else if (d.t === 'out') roomBtn.hidden = true;
+    else if (d.t === 'privacy') pOpen();
     else if (d.t === 'install' && installEvt) {
       var ev = installEvt; installEvt = null;
       try { ev.prompt(); ev.userChoice.then(function (c) { post({ t: 'choice', outcome: (c && c.outcome) || 'dismissed' }); }).catch(function () { post({ t: 'choice', outcome: 'dismissed' }); }); } catch (x) { post({ t: 'choice', outcome: 'dismissed' }); }
@@ -704,16 +707,17 @@
   window.addEventListener('storage', function (e) { if (e.key === 'eum_theme') document.documentElement.classList.toggle('dark', e.newValue === 'dark'); });
   // 개인정보 처리방침
   var pv = $('privacy-modal');
-  var pOpen = function () { pv.style.display = 'flex'; };
+  function pOpen() { pv.style.display = 'flex'; }
   $('privacyLink').addEventListener('click', pOpen);
   $('privacyLink').addEventListener('keydown', function (e) { if (e.key === 'Enter') pOpen(); });
   $('privacyX').addEventListener('click', function () { pv.style.display = 'none'; });
   pv.addEventListener('click', function (e) { if (e.target === pv) pv.style.display = 'none'; });
   // 명함 「상담 의뢰」 등 다른 쪽에서 #ask로 오면 의뢰 창부터
   if (location.hash === '#ask') {
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    document.getElementById('booking-modal').style.display = 'flex';
+    try { history.replaceState({ intro: 1 }, '', location.pathname); } catch (e) {}
+    openWin(true, true);
   }
+  else if (location.hash === '#privacy') { try { history.replaceState(null, '', location.pathname); } catch (e) {} pOpen(); }
   // 본인 확인한 기기 — 열자마자 내 방(뒤로 누르면 소개)
   else if (hasTok() && !location.hash) {
     try { history.replaceState({ intro: 1 }, ''); } catch (e) {}

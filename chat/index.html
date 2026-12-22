@@ -209,6 +209,38 @@
   html.dark #band{ background:#1B2130; color:#E7EAF1; border-color:var(--gold); }
   html.dark #band b{ color:#F3E7C8; }
   html.dark #band .bb button{ background:#3A3318; color:#F3E7C8; }
+  /* [2026-12-23 차례 2] 자문 의뢰 창 */
+  .ask .akWho{ margin:0 0 4px; }
+  .ask .akL{ font-size:14px; font-weight:700; color:var(--navy); margin:14px 0 6px; }
+  .ask .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .ask .chips button{ height:36px; padding:0 12px; border:1px solid #CFCABD; background:#fff; color:#2A3142; border-radius:18px; font-size:14.5px; }
+  .ask .chips button.on{ background:var(--navy); border-color:var(--navy); color:#fff; font-weight:700; }
+  .ask select, .ask input[type=date]{ width:100%; height:44px; border:1px solid #CFCABD; border-radius:10px; padding:0 10px; background:#fff; font-size:15.5px; }
+  .ask input[type=text]{ height:42px; font-size:15.5px; margin-top:6px; }
+  .ask textarea{ width:100%; border:1px solid #CFCABD; border-radius:10px; padding:10px 12px; font-size:15.5px; line-height:1.55; margin-top:8px; resize:vertical; background:#fff; }
+  .ask .two{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .ask .two label{ margin-top:10px; }
+  .ask .fr{ display:grid; grid-template-columns:minmax(100px,38%) 1fr; gap:8px; align-items:center; margin-top:6px; }
+  .ask .fr span{ font-size:13.5px; color:#4A5266; }
+  .ask .fr input{ margin-top:0; }
+  .ask .akRow{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .ask .akBtn{ display:inline-flex; align-items:center; height:38px; padding:0 12px; margin:0; border:1px solid #B08A2A; background:#F3E3B8; color:var(--navy); border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; }
+  .ask .akBtn.on{ background:#B3261E; border-color:#B3261E; color:#fff; }
+  .ask .akIt{ display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap; }
+  .ask .akIt span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ask .akAud{ height:32px; max-width:100%; }
+  .ask .akDel{ height:30px; padding:0 10px; border:1px solid #CFCABD; background:#fff; border-radius:7px; font-size:13px; }
+  .ask label.ck{ display:flex; gap:8px; align-items:flex-start; font-size:14px; color:#2A3142; margin:9px 0 0; line-height:1.5; }
+  .ask label.ck input{ width:19px; height:19px; flex:none; margin-top:2px; }
+  .ask .akMsg{ min-height:20px; font-size:14px; color:#4A5266; margin-top:10px; }
+  .ask .akMsg.warn{ color:#B3261E; }
+  .sheet .acct{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; border:1.5px solid var(--gold); border-radius:10px; padding:10px 12px; margin:8px 0; font-size:15px; color:var(--navy); }
+  .sheet .acct button{ height:34px; padding:0 12px; border:1px solid #B08A2A; background:#F3E3B8; color:var(--navy); border-radius:8px; font-weight:700; }
+  html.dark .ask .chips button, html.dark .ask select, html.dark .ask input[type=date], html.dark .ask textarea, html.dark .ask .akDel{ background:#2A3142; color:#E7EAF1; border-color:#56617B; }
+  html.dark .ask .chips button.on{ background:#F3E7C8; color:#0D1B3D; border-color:#F3E7C8; }
+  html.dark .ask .akL, html.dark .sheet .acct{ color:#F3E7C8; }
+  html.dark .ask label.ck, html.dark .ask .fr span{ color:#D5DAE5; }
+  html.dark .ask .akBtn, html.dark .sheet .acct button{ background:#3A3318; color:#F3E7C8; }
   html.dark #band .bb button.g{ background:#2A3142; color:#E7EAF1; border-color:#56617B; }
   html.dark .sheet ol{ color:#C3CADA; }
   /* [2026-12-01] 서명할 문서 — 세무사가 보낸 수임계약서·위임장에 손가락으로 서명(넥스 서버 EumSign.js) */
@@ -353,6 +385,7 @@
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   var token = LS.get('eum_token') || '', myName = LS.get('eum_name') || '';
   var did = LS.get('eum_did'); if (!did) { did = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); LS.set('eum_did', did); }
+  var askWant = /[?&]ask=1/.test(location.search); // [2026-12-23 차례 2] 소개 쪽 「자문 의뢰」 단추로 열렸을 때 — 본인 확인 뒤 의뢰 창부터
   var goneIds = {}; // [2026-12-17] 세무사가 회수한 글 번호 — 이미 그린 말풍선을 흔적 없이 걷고, 실시간으로 늦게 와도 다시 그리지 않는다
   var msgs = [], byId = {}, lastAt = 0, timer = null, busyRead = false, fastUntil = 0, firstLoad = true, signStates = {};
 
@@ -418,6 +451,8 @@
     $('sub').textContent = myName ? myName + ' 님' : '';
     msgs = []; byId = {}; goneIds = {}; lastAt = 0; firstLoad = true; signStates = {}; seenSent = 0; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
     read(); startPoll(); installBand(); fbStart();
+    askInfoLoad(); // [2026-12-23 차례 2] 착수금 입금 대기 띠
+    if (askWant) { askWant = false; setTimeout(askOpen, 200); } // 「자문 의뢰」로 들어오셨으면 의뢰 창부터
   }
   // [2026-12-01 최고 속도] 세무사님 「카카오채널과 같은 속도감 … 작동이 멈춘 것으로 오해하는 일이 생기면 절대 안된다」 —
   //  예전엔 2.5~8초마다 「새 글 있나?」를 물어 세무사 답이 뜨기까지 길게는 10초. 이제 빠른 서버에 「새 글이 오면 알려 달라」고 물어 두고
@@ -1099,8 +1134,9 @@
   // ── 더 보기 ───────────────────────────────────────────
   $('menuBtn').addEventListener('click', function () {
     var dark = document.documentElement.classList.contains('dark');
-    sheet('<h2>메뉴</h2><button class="item" id="mFiles">받은 파일 모아 보기</button><button class="item" id="mTheme">' + (dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기') + '</button>' + (standalone() ? '' : '<button class="item" id="mHome">바탕화면에 설치</button>') + '<button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
+    sheet('<h2>메뉴</h2><button class="item" id="mAsk">자문 의뢰</button><button class="item" id="mFiles">받은 파일 모아 보기</button><button class="item" id="mTheme">' + (dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기') + '</button>' + (standalone() ? '' : '<button class="item" id="mHome">바탕화면에 설치</button>') + '<button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
     $('mClose').addEventListener('click', closeSheet);
+    $('mAsk').addEventListener('click', function () { askOpen(); }); // [2026-12-23 차례 2]
     // [2026-11-30] 어두운 화면·밝은 화면 고르기 — 이 기기에 기억한다
     $('mTheme').addEventListener('click', function () { setTheme(!dark); closeSheet(); });
     $('mFiles').addEventListener('click', function () {
@@ -1153,7 +1189,7 @@
   var IOS_STEPS = '<ol><li>주소창 옆 <b>⋯</b>을 누르세요 (⋯가 없으면 <b>공유</b> 단추 — 네모에 위 화살표)</li><li><b>공유</b></li><li><b>홈 화면에 추가</b></li><li>「웹 앱으로 열기」를 켠 채 <b>추가</b></li></ol>';
   var IOS_NOTE = '바탕화면 「이음세무컨설팅」으로 처음 들어오시면 본인 확인을 한 번 더 합니다.';
   function installBand() {
-    if (!token || standalone() || IN_APP || band.kind === 'inapp' || !laterOk()) return;
+    if (!token || standalone() || IN_APP || band.kind === 'inapp' || band.kind === 'ask' || !laterOk()) return;
     if (installEvt) {
       showBand('install', '<b>바탕화면에 이음세무컨설팅 놓기</b><div>다음부터 홈페이지를 거치지 않고 바로 들어오실 수 있습니다.</div><div class="bb"><button type="button" id="bdGo">설치</button><button type="button" class="g" id="bdLater">다음에</button></div>');
       $('bdGo').addEventListener('click', doInstall);
@@ -1228,6 +1264,230 @@
     $('bdX').addEventListener('click', hideBand);
   }
 
+  // ── 자문 의뢰 ───────────────────────────────────────────
+  // [2026-12-23 차례 2] 계획서 여섯째 판 2-다·2-아·2-자·2-차 — 세무사님 「완전 자동모드로 만들고 커푸배하라」.
+  //   분야 → (양도면 팔았음/팔 예정·목적) → 적는 길(가 의뢰서 칸 · 나 적은 것 올리기 · 다 말로 남기기 · 라 서류 찍기 · 마 전화로 · 바 대신 적는 분)
+  //   → 방문 일정(검토 뒤 / 먼저 뵙고) → 확인 네 줄 + 개인정보 동의 → 보내기 → 착수금 안내. 저절로 나가는 답은 없음(화면 안내만).
+  var ASK_FIELDS = ['양도', '증여', '상속', '세무조사', '불복·경정청구', '가족법인·가업승계', '기장·세무조정', '그 밖'];
+  var ASK_FORM = { // 가. 의뢰서 고객용 칸(분야마다 서너 칸 — 아는 것만)
+    '양도': ['물건(주소나 이름)', '취득한 때', '판(팔) 때', '지금 가진 다른 집'],
+    '증여': ['주는 분과의 관계', '재산 종류·대략 금액', '주려는 때'],
+    '상속': ['돌아가신 분과의 관계', '돌아가신 날', '상속인 수', '주요 재산'],
+    '세무조사': ['조사를 알린 곳(세무서 등)', '통지 받은 날', '조사 세목·기간'],
+    '불복·경정청구': ['처분(고지)을 받은 날', '세목·금액', '다투려는 까닭'],
+    '가족법인·가업승계': ['지금 회사(있으면 이름·업종)', '하려는 것'],
+    '기장·세무조정': ['상호·업종', '사업자 형태(개인/법인)', '지금 세무처리'],
+    '그 밖': []
+  };
+  var ASK_TYPES = ['사업자 아님', '개인 사업소득자', '개인 사업이외의 소득자(금융,근로,기타)', '법인 대표자/지배주주', '법인 임원/관리자'];
+  var ASK_STAT = ['세무사 이용 중', '직접 신고 중', '처음 진행'];
+  var ASK_CHECKS = [
+    '즉석 답변·전화 상담은 하지 않으며, 자료를 검토한 뒤 방문 상담에서 의견을 드립니다.',
+    '상담은 유료입니다. 의뢰 직후 착수금 <b class="askAmt">100,000원</b>을 받습니다. 착수금은 정산 때 빼 드립니다. 검토를 시작하기 전에 그만두시면 돌려드리고, 검토를 시작한 뒤에는 돌려드리지 않습니다. 사무소가 맡지 않기로 하면 돌려드립니다.',
+    '정산 금액은 검토한 뒤 방문 상담·신고 제출 전에 안내드립니다.',
+    '의뢰를 맡을지는 사무소가 검토한 뒤 정합니다.'
+  ];
+  var askInfo = null, askFiles = [], askVoice = null, askRec = null, askRecT = 0, askTimer = null;
+  function won(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+  function askInfoLoad() {
+    if (!token) return Promise.resolve(null);
+    return api('eum_ask_info', { token: token }).then(function (r) { if (r && r.auth === false) { gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); return null; } if (r && r.ok) { askInfo = r; askBand(); } return r; }).catch(function () { return null; });
+  }
+  // 방 머리 띠 — 착수금 입금 대기(2-자). 세무사님이 입금을 확인하시면(차례 3) 걷힘
+  function askBand() {
+    var a = askInfo && askInfo.ask; if (!a || a.state !== '입금 대기') { if (band.kind === 'ask') hideBand(); return; }
+    showBand('ask', '<b>착수금 입금 대기 — ' + won(a.amt) + '</b><div>' + esc(a.acct) + '</div><div class="note">입금하시면 확인한 뒤 검토를 시작합니다.' + (a.mode === 'meet' && a.date ? ' 희망 방문 ' + esc(a.date) + ' ' + esc(a.time) + '(확정되면 문자로 알려 드립니다).' : '') + '</div><div class="bb"><button type="button" id="bdAcct">계좌 복사</button></div>');
+    $('bdAcct').addEventListener('click', function () { askCopy(a.acct); });
+  }
+  function askCopy(t) {
+    var digitsOnly = (String(t).match(/\d[\d-]{6,}\d/) || [t])[0];
+    var ok = function () { tip('계좌번호를 복사했습니다: ' + digitsOnly); };
+    try { navigator.clipboard.writeText(digitsOnly).then(ok, function () { tip('계좌번호: ' + digitsOnly); }); } catch (e) { tip('계좌번호: ' + digitsOnly); }
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function askOpen() {
+    if (!token) return gate('자문 의뢰는 휴대폰 본인 확인 뒤에 보내실 수 있습니다.');
+    askFiles = []; askVoice = null;
+    sheet('<h2>자문 의뢰</h2><p>불러오는 중입니다…</p>');
+    askInfoLoad().then(function (r) {
+      if (!r) { sheet('<h2>자문 의뢰</h2><p>연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.</p><button class="btn ghost" id="akX">닫기</button>'); $('akX').addEventListener('click', closeSheet); return; }
+      if (r.blocked) { sheet('<h2>자문 의뢰</h2><p>지금은 새 의뢰를 받지 않습니다. 필요하시면 사무실로 전화 주십시오.</p><button class="btn ghost" id="akX">닫기</button>'); $('akX').addEventListener('click', closeSheet); return; }
+      askDraw(r);
+    });
+  }
+  function askDraw(r) {
+    var h = '<h2>자문 의뢰</h2><form id="akF" class="ask" autocomplete="off">';
+    h += '<p class="akWho">의뢰하시는 분: <b>' + esc(myName || '') + '</b> 님</p>';
+    h += '<div class="akL">무엇에 대한 의뢰인가요?</div><div class="chips" id="akField">' + ASK_FIELDS.map(function (f) { return '<button type="button" data-v="' + f + '">' + f + '</button>'; }).join('') + '</div>';
+    h += '<div id="akSale" class="hide"><div class="akL">이미 파셨나요?</div><div class="chips" id="akSale1"><button type="button" data-v="팔았음">이미 팔았음</button><button type="button" data-v="팔 예정">팔 예정</button></div>'
+      + '<div class="akL">무엇을 원하시나요?</div><div class="chips" id="akPur"><button type="button" data-v="신고">신고</button><button type="button" data-v="절세 설계">절세 설계</button><button type="button" data-v="비과세 여부 확인">비과세 여부 확인</button><button type="button" data-v="그 밖">그 밖</button></div></div>';
+    if (r.cases && r.cases.length) h += '<label for="akCase">관련된 일</label><select id="akCase"><option value="">새 의뢰</option>' + r.cases.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>';
+    h += '<div class="two"><div><label for="akType">고객 유형</label><select id="akType"><option value="">고르기</option>' + ASK_TYPES.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select></div>'
+      + '<div><label for="akStat">지금 세무처리</label><select id="akStat"><option value="">고르기</option>' + ASK_STAT.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select></div></div>';
+    h += '<div class="akL">의뢰 내용 <span class="small">— 아래 가운데 편한 것 하나 이상</span></div>';
+    h += '<div id="akForm"></div>';
+    h += '<textarea id="akText" rows="4" maxlength="2000" placeholder="상황을 편하게 적어 주세요(무엇이 궁금하신지·언제까지 필요하신지)"></textarea>';
+    h += '<div class="akRow"><label class="akBtn">📎 서류·사진·적은 것 올리기<input type="file" id="akFile" multiple accept="image/*,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.txt,.zip" hidden></label>'
+      + '<label class="akBtn">📷 서류 찍기<input type="file" id="akCam" accept="image/*" capture="environment" hidden></label>'
+      + '<button type="button" class="akBtn" id="akRec">🎙 말로 남기기</button></div>';
+    h += '<div id="akList" class="small"></div>';
+    h += '<label class="ck"><input type="checkbox" id="akCall"> 글이 어려워 전화로 말씀드리고 싶습니다</label><input type="text" id="akCallWhen" class="hide" maxlength="60" placeholder="편한 시간(예: 평일 오후 2~5시)">';
+    h += '<label class="ck"><input type="checkbox" id="akPx"> 가족이 대신 적습니다</label><div id="akPxBox" class="two hide"><div><input type="text" id="akPxName" maxlength="20" placeholder="적는 분 성함"></div><div><input type="text" id="akPxRel" maxlength="20" placeholder="관계(예: 아들)"></div></div>';
+    h += '<div class="akL">방문 상담 일정</div>'
+      + '<label class="ck"><input type="radio" name="akMode" value="review" checked> 자료를 검토한 뒤 세무사가 일정을 정해 드립니다</label><input type="text" id="akHope" maxlength="60" placeholder="희망 시기가 있으면(예: 이달 안, 평일 오후) — 적지 않으셔도 됩니다">'
+      + '<label class="ck"><input type="radio" name="akMode" value="meet"> 먼저 뵙고 싶습니다(희망 일시 고르기 — 세무사가 승인하면 확정)</label>'
+      + '<div id="akMeet" class="two hide"><div><input type="date" id="akDate"></div><div><select id="akTime"><option value="">날짜를 먼저 고르세요</option></select></div></div>';
+    h += '<div class="akL">보내기 전에 확인해 주세요</div>' + ASK_CHECKS.map(function (t, i) { return '<label class="ck"><input type="checkbox" class="akOk" data-i="' + i + '"> <span>' + t.replace('100,000원', won(r.amt)) + '</span></label>'; }).join('');
+    h += '<label class="ck"><input type="checkbox" id="akAgree"> <span>개인정보 수집·이용에 동의합니다 — 성함·휴대폰 번호·의뢰 내용·보내 주신 서류와 녹음·입금자명을 자문 의뢰 검토·상담·연락에 씁니다. 맡기지 않으시면 문의일부터 1년, 맡기시면 업무가 끝난 날부터 5년 둡니다. 녹음은 글로 옮기려고 바깥 받아쓰기 서비스(구글)로 나갈 수 있습니다. 동의하지 않으셔도 되지만 그러면 의뢰를 받을 수 없습니다. <a href="#" id="akPriv">처리방침</a></span></label>';
+    h += '<p class="small">상담은 유료로 진행되며, 내용에 따라 사전 안내 드립니다.</p>';
+    h += '<p id="akMsg" class="akMsg"></p><button type="submit" class="btn" id="akGo" disabled>의뢰 보내기</button><button type="button" class="btn ghost" id="akX">그만두기</button></form>';
+    sheet(h);
+    var st = { field: '', sale: '', pur: '' };
+    function pick(box, key, cb) {
+      box.addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (!b) return; st[key] = b.getAttribute('data-v'); box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); if (cb) cb(); check(); });
+    }
+    pick($('akField'), 'field', function () {
+      show($('akSale'), st.field === '양도');
+      var fs = ASK_FORM[st.field] || [];
+      $('akForm').innerHTML = fs.map(function (k, i) { return '<div class="fr"><span>' + esc(k) + '</span><input type="text" class="akFv" data-k="' + esc(k) + '" maxlength="200"></div>'; }).join('');
+    });
+    pick($('akSale1'), 'sale'); pick($('akPur'), 'pur');
+    $('akCall').addEventListener('change', function () { show($('akCallWhen'), this.checked); check(); });
+    $('akPx').addEventListener('change', function () { show($('akPxBox'), this.checked); });
+    document.querySelectorAll('input[name=akMode]').forEach(function (x) { x.addEventListener('change', function () { var m = askMode(); show($('akMeet'), m === 'meet'); show($('akHope'), m !== 'meet'); check(); }); });
+    var today = new Date(); var tom = new Date(today.getTime() + 86400000); $('akDate').min = tom.toISOString().slice(0, 10);
+    $('akDate').addEventListener('change', function () { askSlots(this.value); });
+    $('akTime').addEventListener('change', check);
+    ['akText'].forEach(function (id) { $(id).addEventListener('input', check); });
+    $('akForm').addEventListener('input', check);
+    document.querySelectorAll('.akOk').forEach(function (x) { x.addEventListener('change', check); });
+    $('akAgree').addEventListener('change', check);
+    $('akFile').addEventListener('change', function () { askAdd(this.files); this.value = ''; });
+    $('akCam').addEventListener('change', function () { askAdd(this.files); this.value = ''; });
+    $('akRec').addEventListener('click', askRecToggle);
+    $('akX').addEventListener('click', function () { askRecStop(true); closeSheet(); });
+    $('akF').addEventListener('submit', function (e) { e.preventDefault(); askSend(st); });
+    $('akPriv').addEventListener('click', function (e) { e.preventDefault(); if (EMB) { try { window.parent.postMessage({ eumWin: 1, t: 'privacy' }, location.origin); } catch (x) {} } else window.open('/#privacy', '_blank'); });
+    function check() {
+      var why = askWhy(st);
+      $('akGo').disabled = !!why; $('akMsg').textContent = why === 'nontax' ? '' : (why && why !== 'wait' ? why : '');
+      $('akMsg').classList.toggle('warn', !!why && why !== 'wait');
+      if (why === 'nontax') { $('akMsg').innerHTML = '<b>저희 사무소는 양도 전 비과세 여부만 판단하는 자문은 맡지 않습니다. 양도 뒤 신고는 도와 드립니다.</b>'; }
+    }
+    window.__askCheck = check; check();
+  }
+  function askMode() { var r = document.querySelector('input[name=akMode]:checked'); return r ? r.value : 'review'; }
+  function askForm() { var out = []; document.querySelectorAll('.akFv').forEach(function (x) { var v = x.value.trim(); if (v) out.push({ k: x.getAttribute('data-k'), v: v }); }); return out; }
+  // 「보내기」가 안 눌리는 까닭 — 한 줄로(빈 문자열이면 보낼 수 있음)
+  function askWhy(st) {
+    if (!st.field) return '분야를 골라 주세요.';
+    if (st.field === '양도') { if (!st.sale) return '이미 파셨는지, 팔 예정인지 골라 주세요.'; if (!st.pur) return '원하시는 것을 골라 주세요.'; if (st.sale === '팔 예정' && st.pur === '비과세 여부 확인') return 'nontax'; }
+    var some = $('akText').value.trim() || askForm().length || askFiles.length || askVoice || $('akCall').checked;
+    if (!some) return '의뢰 내용을 적거나, 서류·녹음을 붙이거나, 전화를 청해 주세요(하나 이상).';
+    if (askMode() === 'meet' && (!$('akDate').value || !$('akTime').value)) return '희망 날짜와 시간을 골라 주세요.';
+    var all = true; document.querySelectorAll('.akOk').forEach(function (x) { if (!x.checked) all = false; });
+    if (!all) return '확인 네 줄에 모두 체크해 주세요.';
+    if (!$('akAgree').checked) return '개인정보 수집·이용에 동의해 주셔야 보낼 수 있습니다.';
+    return '';
+  }
+  function askSlots(d) {
+    var sel = $('akTime'); sel.innerHTML = '<option value="">빈 시간을 찾는 중…</option>';
+    if (!d) return;
+    fetch(GAS_URL + '?action=availability&date=' + encodeURIComponent(d)).then(function (r) { return r.json(); }).then(function (j) {
+      var slots = (j && j.slots) || [];
+      var free = slots.filter(function (s) { return s && (s.available !== false); });
+      sel.innerHTML = free.length ? '<option value="">시간 고르기</option>' + free.map(function (s) { var t = s.time || s; return '<option>' + esc(t) + '</option>'; }).join('') : '<option value="">이 날은 빈 시간이 없습니다</option>';
+      if (window.__askCheck) window.__askCheck();
+    }).catch(function () { sel.innerHTML = '<option value="">빈 시간을 못 읽었습니다 — 다시 골라 주세요</option>'; });
+  }
+  function askAdd(fl) {
+    Array.prototype.forEach.call(fl || [], function (f) { if (askFiles.length < 20) askFiles.push(f); });
+    askListDraw(); if (window.__askCheck) window.__askCheck();
+  }
+  function askListDraw() {
+    var box = $('akList'); if (!box) return; box.innerHTML = '';
+    askFiles.forEach(function (f, i) { var row = el('div', 'akIt'); row.appendChild(el('span', '', '📎 ' + f.name)); var x = el('button', 'akDel', '빼기'); x.type = 'button'; x.addEventListener('click', function () { askFiles.splice(i, 1); askListDraw(); if (window.__askCheck) window.__askCheck(); }); row.appendChild(x); box.appendChild(row); });
+    if (askVoice) { var r = el('div', 'akIt'); r.appendChild(el('span', '', '🎙 녹음 ' + askVoice.sec + '초')); var a = document.createElement('audio'); a.controls = true; a.src = askVoice.url; a.className = 'akAud'; r.appendChild(a); var x2 = el('button', 'akDel', '빼기'); x2.type = 'button'; x2.addEventListener('click', function () { askVoice = null; askListDraw(); if (window.__askCheck) window.__askCheck(); }); r.appendChild(x2); box.appendChild(r); }
+  }
+  // 다. 말로 남기기 — 3분까지 녹음(이 기기에서). 보내기를 누르면 의뢰와 함께 올라감
+  function askRecToggle() {
+    if (askRec) return askRecStop(false);
+    if (!navigator.mediaDevices || !window.MediaRecorder) return tip('이 기기에서는 녹음이 안 됩니다. 글로 적거나 전화를 청해 주세요.');
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var chunks = [], mt = MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+      var rec = new MediaRecorder(stream, mt ? { mimeType: mt } : undefined);
+      askRec = rec; askRecT = Date.now();
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        if (rec._drop) return;
+        var type = rec.mimeType || mt || 'audio/webm', blob = new Blob(chunks, { type: type }), sec = Math.round((Date.now() - askRecT) / 1000);
+        askVoice = { blob: blob, sec: sec, url: URL.createObjectURL(blob), ext: /mp4|m4a/.test(type) ? 'm4a' : 'webm', mime: type };
+        askListDraw(); if (window.__askCheck) window.__askCheck();
+      };
+      rec.start(1000);
+      $('akRec').textContent = '⏹ 녹음 끝내기 (0초)'; $('akRec').classList.add('on');
+      askTimer = setInterval(function () { var s = Math.round((Date.now() - askRecT) / 1000); if ($('akRec')) $('akRec').textContent = '⏹ 녹음 끝내기 (' + s + '초 / 180초)'; if (s >= 180) askRecStop(false); }, 500);
+    }).catch(function () { tip('마이크를 쓸 수 없습니다. 브라우저에서 마이크를 허용해 주세요.'); });
+  }
+  function askRecStop(drop) {
+    if (askTimer) { clearInterval(askTimer); askTimer = null; }
+    if (!askRec) return; var r = askRec; askRec = null; r._drop = !!drop;
+    try { r.stop(); } catch (e) {}
+    if ($('akRec')) { $('akRec').textContent = '🎙 다시 녹음하기'; $('akRec').classList.remove('on'); }
+  }
+  function askSend(st) {
+    var why = askWhy(st); if (why) return;
+    askRecStop(false);
+    var stats = $('akStat').value ? [$('akStat').value] : [];
+    var b = {
+      token: token, field: st.field, sale: st.sale, purpose: st.pur,
+      caseRef: $('akCase') ? $('akCase').value : '', type: $('akType').value, statuses: stats,
+      text: $('akText').value.trim(), form: askForm(), files: askFiles.length, voice: !!askVoice,
+      call: $('akCall').checked ? { want: true, when: $('akCallWhen').value.trim() } : null,
+      proxy: $('akPx').checked && $('akPxName').value.trim() ? { name: $('akPxName').value.trim(), rel: $('akPxRel').value.trim() } : null,
+      mode: askMode(), hope: $('akHope').value.trim(), date: $('akDate').value, time: $('akTime').value,
+      ok4: Array.prototype.map.call(document.querySelectorAll('.akOk'), function (x) { return x.checked; }), consent: $('akAgree').checked
+    };
+    $('akGo').disabled = true; $('akMsg').classList.remove('warn'); $('akMsg').textContent = '보내는 중입니다…';
+    var files = askFiles.slice(), voice = askVoice;
+    callGas(Object.assign({ action: 'eum_ask' }, b)).then(function (r) {
+      if (r && r.auth === false) { closeSheet(); gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); return; }
+      if (r && r.nontax) { askDoneSheet('<h2>안내</h2><p><b>' + esc(r.message) + '</b></p>'); return; }
+      if (r && r.blocked) { askDoneSheet('<h2>자문 의뢰</h2><p>' + esc(r.message) + '</p>'); return; }
+      if (!r || !r.ok) { $('akGo').disabled = false; $('akMsg').classList.add('warn'); $('akMsg').textContent = (r && r.message) || '보내지 못했습니다. 잠시 뒤 다시 해 주세요.'; return; }
+      askInfo = Object.assign(askInfo || {}, { ask: { at: r.at, mode: r.mode, state: '입금 대기', amt: r.amt, acct: r.acct, date: r.date, time: r.time } });
+      var h = '<h2>의뢰를 받았습니다</h2><p>착수금 <b>' + won(r.amt) + '</b>을 아래 계좌로 보내 주시면 검토를 시작합니다.</p>'
+        + '<div class="acct"><b>' + esc(r.acct) + '</b><button type="button" id="akCp">계좌 복사</button></div>'
+        + '<p class="small">입금자명은 의뢰하신 분 성함으로 해 주세요. 착수금은 정산 때 빼 드립니다. 검토를 시작하기 전에 그만두시면 돌려드리고, 검토를 시작한 뒤에는 돌려드리지 않습니다. 사무소가 맡지 않기로 하면 돌려드립니다.</p>'
+        + (r.mode === 'meet' ? '<p class="small">희망 방문 ' + esc(r.date) + ' ' + esc(r.time) + ' — 세무사가 승인하면 확정 문자를 드립니다.</p>' : '<p class="small">자료를 검토한 뒤 방문 상담 일정을 이 창구로 알려 드립니다.</p>')
+        + '<p id="akUp" class="small"></p>';
+      askDoneSheet(h);
+      $('akCp').addEventListener('click', function () { askCopy(r.acct); });
+      askBand(); fastUntil = Date.now() + 120000; read();
+      askUpload(files, voice);
+    }).catch(function () { $('akGo').disabled = false; $('akMsg').classList.add('warn'); $('akMsg').textContent = '연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'; });
+  }
+  function askDoneSheet(h) { sheet(h + '<button class="btn ghost" id="akX2">닫기</button>'); $('akX2').addEventListener('click', closeSheet); }
+  // 함께 보낸 서류·녹음 — 의뢰 자료로 받은 자리에 둠(ask:1 — 입금 전엔 사건에 잇지 않음)
+  function askUpload(files, voice) {
+    var jobs = files.map(function (f) { return { file: f }; });
+    if (voice) { var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; }; jobs.push({ file: voice.blob, name: '의뢰_녹음_' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()) + '.' + voice.ext, mime: voice.mime }); }
+    if (!jobs.length) return;
+    var batch = 'k' + Date.now().toString(36), n = 0, bad = 0, tot = jobs.length;
+    var say = function (t) { if ($('akUp')) $('akUp').textContent = t; };
+    (function next() {
+      var j = jobs.shift();
+      if (!j) { say(bad ? '자료 ' + (tot - bad) + '개를 보냈고, ' + bad + '개는 보내지 못했습니다 — 대화방 「파일 제출」로 다시 보내 주세요.' : '함께 보내 주신 자료 ' + tot + '개도 받았습니다.'); fastUntil = Date.now() + 120000; read(); return; }
+      n++; say('자료 보내는 중 ' + n + '/' + tot + '…');
+      var prep = j.name ? Promise.resolve({ blob: j.file, name: j.name, mime: j.mime }) : shrink(j.file);
+      prep.then(function (s) {
+        if (s.blob.size > 10 * 1024 * 1024) { bad++; return next(); }
+        return b64of(s.blob).then(function (b64) { return api('eum_upload', { token: token, name: s.name, mime: s.mime || 'application/octet-stream', b64: b64, batch: batch, ask: 1 }); }).then(function (r) { if (!r || !r.ok) bad++; next(); });
+      }).catch(function () { bad++; next(); });
+    })();
+  }
+
   // [2026-12-23] netax.kr 한 쪽 창구(계획서 여섯째 판 2-가·차례 1) — netax.kr이 이 화면을 쪽 안에 띄울 때(?in=1).
   //   맨 위 「이음세무컨설팅」은 쪽을 떠나지 않고 소개로 · 바탕화면 설치는 바깥 쪽(netax.kr — 설치하면 netax.kr이 열림)이 맡음 · 확인을 지우면 바깥 쪽 「내 방으로」도 거둠
   var EMB = /[?&]in=1/.test(location.search) && window.parent !== window;
@@ -1243,13 +1503,14 @@
       if (d.t === 'canInstall') { installEvt = { prompt: function () { toTop({ t: 'install' }); }, userChoice: new Promise(function (res) { askWait = res; }) }; if (!$('chat').classList.contains('hide')) installBand(); }
       if (d.t === 'installed') { installEvt = null; if (band.kind === 'install') hideBand(); LS.set('eum_installed', String(Date.now())); }
       if (d.t === 'choice' && askWait) { askWait({ outcome: d.outcome }); askWait = null; }
+      if (d.t === 'ask') { if (token) askOpen(); else { askWant = true; gmsg('자문 의뢰는 휴대폰 본인 확인 뒤에 보내실 수 있습니다.', true); } } // [2026-12-23 차례 2] 소개 쪽 「자문 의뢰」
     });
     standalone = function () { try { return !!(window.parent.matchMedia && (window.parent.matchMedia('(display-mode: standalone)').matches || window.parent.navigator.standalone === true)); } catch (e) { return false; } };
     var _gate = gate; gate = function (m) { _gate(m); toTop({ t: 'out' }); };
     var _enter = enter; enter = function () { _enter(); toTop({ t: 'in' }); };
     toTop({ t: 'ready' });
   }
-  if (token) enter(); else gate('');
+  if (token) enter(); else { gate(''); if (askWant) gmsg('자문 의뢰는 휴대폰 본인 확인 뒤에 보내실 수 있습니다.', true); }
 })();
 </script>
 </body>
