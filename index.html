@@ -28,6 +28,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon/favicon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon/favicon-512.png">
 <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon-dark.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ECDAB8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="이음세무컨설팅">
+<script>try { if (localStorage.getItem('eum_theme') === 'dark') document.documentElement.className = 'dark'; } catch (e) {}</script>
 <meta name="naver-site-verification" content="7a1853affacb91cca4219ed231cbcda3a0bbfd11" />
 <script type="application/ld+json">
 {
@@ -243,6 +248,48 @@
   .footer-info strong{ color:var(--navy); font-weight:600; }
   .footer-copyright{ font-size:12px; color:#7A7F91; }
 
+  /* ===== [2026-12-23] netax.kr 한 쪽 창구 — 계획서 여섯째 판 2-가·차례 1 ===== */
+  [hidden]{ display:none !important; }
+  .brand{ cursor:pointer; }
+  .nav-btn.room-btn{ background:var(--gold); color:var(--navy); }
+  .nav-btn.room-btn:hover{ background:#D9B25E; }
+  .hero-btn.gold{ background:var(--gold); border-color:var(--gold); color:var(--navy); font-weight:700; }
+  .hero-btn.gold:hover{ background:#D9B25E; }
+  .hero-btn.line{ background:#fff; color:var(--navy); }
+  .hero-btn.line:hover{ background:#F3EEE3; }
+  .hero-buttons .hero-btn{ min-width:150px; font-size:15px; padding:13px 26px; }
+  #win{ position:fixed; inset:0; z-index:90; background:#F8F6F2; }
+  #win[hidden]{ display:none; }
+  #win iframe{ display:block; width:100%; height:100%; border:0; }
+  body.win-on{ overflow:hidden; }
+  .footer-links{ margin:6px 0 10px; font-size:12.5px; }
+  .footer-links a{ color:var(--navy); text-decoration:underline; cursor:pointer; }
+  #privacy-modal .modal-content{ background:#fff; color:var(--ink); max-width:720px; }
+  #privacy-modal .modal-content h2{ color:var(--navy); font-size:22px; margin-bottom:14px; }
+  #privacy-modal .modal-content h3{ font-family:'Noto Sans KR',sans-serif; font-size:15px; color:var(--navy); margin:16px 0 6px; }
+  #privacy-modal .modal-content p, #privacy-modal .modal-content li{ font-size:13.5px; line-height:1.7; color:#3A4253; }
+  #privacy-modal .modal-content ul{ padding-left:18px; }
+  #privacy-modal .modal-close{ color:var(--navy); }
+  #privacy-modal table{ border-collapse:collapse; width:100%; font-size:12.5px; margin:6px 0; }
+  @media (max-width:600px){ #privacy-modal table, #privacy-modal tbody, #privacy-modal tr, #privacy-modal td{ display:block; width:100%; } #privacy-modal thead{ display:none; } #privacy-modal tr{ border:1px solid var(--line); margin-bottom:6px; } #privacy-modal td{ border:0; border-bottom:1px dashed var(--line); } #privacy-modal td:last-child{ border-bottom:0; } }
+  #privacy-modal th, #privacy-modal td{ border:1px solid var(--line); padding:6px 7px; text-align:left; vertical-align:top; }
+  #privacy-modal th{ background:#F3EEE3; }
+  /* 어두운 화면 — 창구 메뉴에서 고른 것을 소개 화면에도(같은 기기 기억 eum_theme) */
+  html.dark body{ background:#0B1530; color:#DCE1EC; }
+  html.dark header{ background:#13213F; border-bottom-color:#22335A; }
+  html.dark .brand-text .brand-company{ color:#E8D9A8; }
+  html.dark .hero h1, html.dark .profile-info .name-title{ color:#E8D9A8; }
+  html.dark .hero p.lead, html.dark .profile-info .career{ color:#AEB6C8; }
+  html.dark .hero-btn.line{ background:transparent; color:#E8D9A8; border-color:#C8A244; }
+  html.dark .process, html.dark footer{ background:#101C38; color:#DCE1EC; }
+  html.dark .process .section-head h2, html.dark .section-head h2{ background:#13213F; color:#E8D9A8; border-color:#22335A; }
+  html.dark .step p, html.dark .footer-info, html.dark .footer-copyright{ color:#AEB6C8; }
+  html.dark .footer-info strong, html.dark .footer-links a{ color:#E8D9A8; }
+  html.dark #win{ background:#0B1530; }
+  .brand img.lg-d{ display:none; }
+  html.dark .brand img.lg-l{ display:none; }
+  html.dark .brand img.lg-d{ display:block; }
+
   /* ===== End ===== */
 
   @media (max-width:820px){
@@ -331,17 +378,15 @@
 
 <header>
   <nav class="wrap">
-    <div class="brand">
-      <img src="assets/logo/netax-logo-light.png" alt="NETAX">
+    <div class="brand" id="brandHome" title="사무소 소개" role="link" tabindex="0">
+      <img class="lg-l" src="assets/logo/netax-logo-light.png" alt="NETAX"><img class="lg-d" src="assets/logo/netax-logo-dark.png" alt="NETAX">
       <div class="brand-text">
         <div class="brand-company">이음세무컨설팅</div>
       </div>
     </div>
     <div class="nav-buttons">
+      <button class="nav-btn room-btn" id="roomBtn" type="button" hidden>내 방으로</button>
       <button class="nav-btn card-btn" onclick="gtag('event','click_card',{event_category:'engagement',event_label:'전자명함 이동'});location.href='https://card.netax.kr'">전자명함</button>
-      <button class="nav-btn" onclick="gtag('event','open_booking_modal',{event_category:'engagement',event_label:'상담신청 버튼'});document.getElementById('booking-modal').style.display='flex'">상담신청</button>
-      <button class="nav-btn" onclick="gtag('event','click_chat',{event_category:'engagement',event_label:'이음챗 이동'});location.href='/chat/'">이음챗</button>
-      <button class="nav-btn" onclick="gtag('event','click_scan',{event_category:'engagement',event_label:'무료 스캔 이동'});location.href='/scan/'">문서스캔</button>
     </div>
   </nav>
 </header>
@@ -351,6 +396,10 @@
     <div>
       <h1>상속준비와<br>자산승계의<br>든든한 파트너</h1>
       <p class="lead">국세청 37년 경력의 세무사가 상속·증여·양도·세무조사까지 체계적으로 준비하고 관리해드립니다.</p>
+      <div class="hero-buttons">
+        <button class="hero-btn gold" id="askBtn" type="button">자문 의뢰</button>
+        <button class="hero-btn line" id="winBtn" type="button">고객 창구</button>
+      </div>
     </div>
     <div class="profile-section">
       <img src="profile.jpg" alt="조종호 세무사" class="profile-image">
@@ -452,7 +501,7 @@
       </div>
       <div class="field-card">
         <h4>양도소득세</h4>
-        <p>양도소득세 비과세·감면 요건 검토, 부동산 매매 시 절세 전략</p>
+        <p>양도소득세 신고, 부동산 매매·증여 절세 설계</p>
       </div>
       <div class="field-card">
         <h4>세무조사·자료제출</h4>
@@ -485,8 +534,8 @@
     </div>
     <div class="steps">
       <div class="step">
-        <h4>상담 신청</h4>
-        <p>위의 신청서를 작성하고 희망 일정을 선택합니다</p>
+        <h4>자문 의뢰</h4>
+        <p>의뢰 내용과 자료를 보내 주시면 검토한 뒤 방문 일정을 정해 드립니다</p>
       </div>
       <div class="step">
         <h4>사실관계 확인</h4>
@@ -557,10 +606,116 @@
         <div><strong>사업자등록번호</strong> : 112-36-31504</div>
         <div><strong>사업장</strong> : 경기도 안양시 동안구 시민대로 273, 효성인텔리안 215호</div>
       </div>
+      <div class="footer-links"><a id="privacyLink" role="button" tabindex="0">개인정보 처리방침</a></div>
       <div class="footer-copyright">© 2026 NETAX. All rights reserved.</div>
     </div>
   </div>
 </footer>
+
+<!-- [2026-12-23] 개인정보 처리방침(계획서 여섯째 판 ㊌ — 개인정보 보호법 §30①, 위탁·국외 이전 §26·§28의8② 각 호, 보호책임자 §31②) -->
+<div id="privacy-modal" class="modal" role="dialog" aria-label="개인정보 처리방침">
+  <div class="modal-content">
+    <button class="modal-close" type="button" id="privacyX" aria-label="닫기">✕</button>
+    <h2>개인정보 처리방침</h2>
+    <p>이음세무컨설팅(이하 「사무소」)은 자문 의뢰·고객 창구를 이용하시는 분의 개인정보를 아래와 같이 처리합니다. 시행일 2026년 12월 23일.</p>
+    <h3>1. 처리하는 목적과 항목</h3>
+    <ul>
+      <li>자문 의뢰·상담 예약: 성함, 휴대폰 번호, 의뢰 분야, 의뢰 내용, 희망 일시</li>
+      <li>고객 창구(본인 확인·대화·서류 주고받기): 성함, 휴대폰 번호, 생년월일 6자리(보고서를 여실 때), 대화 내용, 보내신 서류·사진, 기기 확인 정보</li>
+      <li>보수 받기·현금영수증: 입금자명, 입금액, 현금영수증 발급 번호</li>
+      <li>서명: 손으로 그린 서명, 서명 시각·기기 정보</li>
+    </ul>
+    <h3>2. 보유 기간</h3>
+    <ul>
+      <li>맡기신 자문·신고 업무 기록: 업무가 끝난 날부터 5년(세무 관련 기록 보존)</li>
+      <li>맡기지 않으신 문의·예약 기록: 문의일부터 1년</li>
+      <li>기간이 지나면 지체 없이 파기합니다(전자 파일은 되살릴 수 없게 지움).</li>
+    </ul>
+    <h3>3. 제3자 제공</h3>
+    <p>법령에 따른 경우(세무서 신고·제출 등 맡기신 업무 자체) 말고는 다른 곳에 제공하지 않습니다.</p>
+    <h3>4. 처리 위탁과 국외 이전</h3>
+    <p>사무소는 맡기신 업무를 처리하기 위해 아래 업체의 서비스를 씁니다. 계약 이행에 필요한 보관·처리로, 이 처리방침에 공개하는 방법으로 알려 드립니다(개인정보 보호법 제28조의8 제1항 제3호).</p>
+    <table>
+      <thead><tr><th>받는 곳(연락처)</th><th>나라</th><th>항목</th><th>목적</th><th>때와 방법</th></tr></thead>
+      <tbody>
+        <tr><td>Google LLC (googlekorea-privacy@google.com)</td><td>미국 등(일부 서울)</td><td>위 1의 모든 항목</td><td>의뢰·대화·서류 보관, 서류 글자 읽기, 일정 관리</td><td>의뢰·대화 때마다 네트워크로 전송</td></tr>
+        <tr><td>Anthropic PBC (privacy@anthropic.com)</td><td>미국</td><td>의뢰 내용, 대화, 서류 글</td><td>세무사의 검토를 돕는 분석</td><td>검토할 때 네트워크로 전송(학습에 쓰지 않음)</td></tr>
+        <tr><td>Telegram Messenger Inc.</td><td>해외</td><td>성함, 의뢰·대화의 앞부분</td><td>세무사에게 새 글 알림</td><td>새 글이 올 때 네트워크로 전송</td></tr>
+        <tr><td>(주)솔라피</td><td>대한민국</td><td>성함, 휴대폰 번호</td><td>인증번호·안내 문자 발송</td><td>문자를 보낼 때</td></tr>
+      </tbody>
+    </table>
+    <p>보유 기간은 위 2와 같거나 각 업체가 맡은 일을 마칠 때까지입니다. 국외 이전을 원하지 않으시면 고객 창구 대신 방문·우편으로 서류를 주시면 되고, 이 경우 처리에 시간이 더 걸릴 수 있습니다.</p>
+    <h3>5. 정보주체의 권리</h3>
+    <p>언제든지 개인정보 열람·정정·삭제·처리정지를 요구하실 수 있습니다. 아래 보호책임자에게 전화·이메일 또는 고객 창구 글로 말씀하시면 지체 없이 처리합니다.</p>
+    <h3>6. 안전성 확보 조치</h3>
+    <p>휴대폰 본인 확인, 기기별 접근 확인, 접근 권한 제한, 전송 구간 암호화, 접근 기록 보관을 합니다.</p>
+    <h3>7. 개인정보 보호책임자</h3>
+    <p>대표 세무사 조종호 · 전화 031-342-9354 · 이메일 tax@netax.kr</p>
+    <p>개인정보 침해 신고·상담: 개인정보침해신고센터(국번 없이 118), 개인정보분쟁조정위원회(1833-6972)</p>
+  </div>
+</div>
+
+<!-- [2026-12-23] 고객 창구 — 이 쪽 안에서 띄움(누를 때만 받아 옴, 창구 화면 코드는 /chat/ 한 벌) -->
+<div id="win" hidden><iframe id="winFrame" title="고객 창구" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen"></iframe></div>
+
+<script>
+// [2026-12-23] netax.kr = 사무소 창구(계획서 여섯째 판 2-가·차례 1, 세무사님 「완전 자동모드로 만들고 커푸배하라」)
+//   소개 ↔ 고객 창구는 한 쪽 안에서 화면만 바뀜 · 본인 확인한 기기면 열자마자 내 방 · 휴대폰 「뒤로」는 방 → 소개(사이트를 떠나지 않음)
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var win = $('win'), fr = $('winFrame'), roomBtn = $('roomBtn');
+  var installEvt = null, frameReady = false;
+  function hasTok() { try { return !!localStorage.getItem('eum_token'); } catch (e) { return false; } }
+  function post(m) { try { fr.contentWindow.postMessage(Object.assign({ eumTop: 1 }, m), location.origin); } catch (e) {} }
+  function count(name) { try { gtag('event', name, { event_category: 'engagement' }); } catch (e) {} }
+  function openWin(push) {
+    if (!fr.getAttribute('src')) fr.setAttribute('src', '/chat/?in=1');
+    win.hidden = false; document.body.classList.add('win-on');
+    if (push !== false && !(history.state && history.state.win)) { try { history.pushState({ win: 1 }, ''); } catch (e) {} }
+    try { fr.focus(); } catch (e) {}
+  }
+  function closeWin() { win.hidden = true; document.body.classList.remove('win-on'); }
+  function toIntro() { if (history.state && history.state.win) history.back(); else closeWin(); window.scrollTo(0, 0); }
+  window.addEventListener('popstate', function (e) { if (e.state && e.state.win) openWin(false); else closeWin(); });
+  $('winBtn').addEventListener('click', function () { count('click_window'); openWin(); });
+  roomBtn.addEventListener('click', function () { openWin(); });
+  $('askBtn').addEventListener('click', function () { count('click_ask'); document.getElementById('booking-modal').style.display = 'flex'; });
+  var home = function () { if (!win.hidden) toIntro(); else window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('brandHome').addEventListener('click', home);
+  $('brandHome').addEventListener('keydown', function (e) { if (e.key === 'Enter') home(); });
+  roomBtn.hidden = !hasTok();
+  // 창구 화면이 보내는 말
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || !e.data.eumWin) return;
+    var d = e.data;
+    if (d.t === 'ready') { frameReady = true; if (installEvt) post({ t: 'canInstall' }); }
+    else if (d.t === 'intro') toIntro();
+    else if (d.t === 'in') roomBtn.hidden = false;
+    else if (d.t === 'out') roomBtn.hidden = true;
+    else if (d.t === 'install' && installEvt) {
+      var ev = installEvt; installEvt = null;
+      try { ev.prompt(); ev.userChoice.then(function (c) { post({ t: 'choice', outcome: (c && c.outcome) || 'dismissed' }); }).catch(function () { post({ t: 'choice', outcome: 'dismissed' }); }); } catch (x) { post({ t: 'choice', outcome: 'dismissed' }); }
+    }
+  });
+  // 바탕화면 설치는 이 쪽(netax.kr)이 받음 — 설치하면 바탕화면 아이콘이 netax.kr을 엶(계획서 ㉰)
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (frameReady) post({ t: 'canInstall' }); });
+  window.addEventListener('appinstalled', function () { installEvt = null; post({ t: 'installed' }); });
+  // 창구에서 어두운/밝은 화면을 바꾸면 소개도 같이
+  window.addEventListener('storage', function (e) { if (e.key === 'eum_theme') document.documentElement.classList.toggle('dark', e.newValue === 'dark'); });
+  // 개인정보 처리방침
+  var pv = $('privacy-modal');
+  var pOpen = function () { pv.style.display = 'flex'; };
+  $('privacyLink').addEventListener('click', pOpen);
+  $('privacyLink').addEventListener('keydown', function (e) { if (e.key === 'Enter') pOpen(); });
+  $('privacyX').addEventListener('click', function () { pv.style.display = 'none'; });
+  pv.addEventListener('click', function (e) { if (e.target === pv) pv.style.display = 'none'; });
+  // 본인 확인한 기기 — 열자마자 내 방(뒤로 누르면 소개)
+  if (hasTok() && !location.hash) {
+    try { history.replaceState({ intro: 1 }, ''); } catch (e) {}
+    openWin(true);
+  }
+})();
+</script>
 
 <script>
 const BOOKING_API = "https://script.google.com/macros/s/AKfycbyFbvXiV6rSzCvhtc_T2WrzNF5ZxhOFWtSSsgzSavzPbjv4LBGhjXhu_Q2_8m-PDj8s/exec";

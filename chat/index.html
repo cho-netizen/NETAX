@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ECDAB8">
-<title>이음챗 — 이음세무컨설팅</title>
+<title>고객 창구 — 이음세무컨설팅</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="/assets/icon/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon-dark.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="이음챗">
+<meta name="apple-mobile-web-app-title" content="이음세무컨설팅">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -118,8 +118,9 @@
   /* [2026-11-30] 로고는 상호까지만 — 그림(1200×656)의 위 420줄(로고+상호)만 보이게 자른다. 그 아래 가로줄·작은 글은 이 크기에서 읽히지 않아 뺌 */
   header a.logo{ flex:none; display:block; line-height:0; --lh:38px; height:var(--lh); overflow:hidden; }
   header img.lg{ height:calc(var(--lh) * 656 / 420); width:auto; max-width:none; display:block; }
-  header .ttl{ position:absolute; left:50%; transform:translateX(-50%); top:env(safe-area-inset-top); bottom:0; display:flex; flex-direction:column; justify-content:center; text-align:center; flex:none; max-width:44%; pointer-events:none; }
-  header a.home{ margin-left:auto; }
+  header .ttl{ position:absolute; left:50%; transform:translateX(-50%); top:env(safe-area-inset-top); bottom:0; display:flex; flex-direction:column; justify-content:center; text-align:center; flex:none; max-width:48%; pointer-events:none; }
+  header .ttl a{ pointer-events:auto; color:inherit; text-decoration:none; }
+  header #menuBtn{ margin-left:auto; }
   @media (max-width:520px){ header a.logo{ --lh:32px; } header a.home{ font-size:13px; } }
   header .ttl b{ font-family:'Noto Serif KR',serif; font-size:19px; color:var(--navy); letter-spacing:.04em; }
   header .ttl span{ color:#6B5310; }
@@ -278,8 +279,7 @@
 <body>
 <div id="app">
   <header>
-    <a class="logo" href="/" title="이음세무컨설팅 홈페이지로"><img class="lg l" src="/assets/logo/netax-logo-light.png" alt="이음세무컨설팅"><img class="lg d" src="/assets/logo/netax-logo-dark.png" alt="이음세무컨설팅" loading="lazy"></a><div class="ttl"><b>이음챗</b><span id="sub"></span></div>
-    <a class="home" id="homeLink" href="/" title="이음세무컨설팅 홈페이지로">홈페이지로</a>
+    <a class="logo" href="/" title="이음세무컨설팅 홈페이지로"><img class="lg l" src="/assets/logo/netax-logo-light.png" alt="이음세무컨설팅"><img class="lg d" src="/assets/logo/netax-logo-dark.png" alt="이음세무컨설팅" loading="lazy"></a><div class="ttl"><a id="ttlLink" href="/" title="사무소 소개"><b>이음세무컨설팅</b></a><span id="sub"></span></div>
     <button id="menuBtn" class="hide">메뉴</button>
   </header>
   <div id="band" class="hide" role="region" aria-label="안내"></div>
@@ -288,8 +288,8 @@
        [2026-12-01] 두 안내 글을 그 규칙에 맞춤 — 위 글은 세무사님이 정하신 문장 그대로 -->
   <section id="gate" class="hide">
     <div class="box">
-      <h1>세무사와 1:1 대화</h1>
-      <p class="lead">세무사와 직접 대화하고 서류와 파일을 주고받는 곳입니다.<br><br>본인 확인은 처음 들어오실 때와 오랜만에 들어오실 때 합니다.</p>
+      <h1>고객 창구</h1>
+      <p class="lead">세무 자문을 의뢰하고 서류를 주고받는 곳입니다. 세무 판단은 검토한 뒤 방문 상담에서 드립니다.<br><br>본인 확인은 처음 들어오실 때와 오랜만에 들어오실 때 합니다.</p>
       <form id="f1" autocomplete="on">
         <label for="name">이름</label>
         <input type="text" id="name" name="name" autocomplete="name" maxlength="20" required>
@@ -331,7 +331,7 @@
   <div class="sf">
     <div class="fill hide" id="svPick"><b>항목마다 하나를 골라 주세요</b><div class="pr" id="svPickRows"></div></div>
     <div class="fill hide" id="svFill"><b>빈 칸을 적어 주세요</b><div class="fr" id="svFillRows"></div></div>
-    <label><input type="checkbox" id="svAgree"><span>위 문서의 내용을 끝까지 읽고 확인했으며, 이음챗에서 손으로 그린 서명으로 서명(날인)하는 데 동의합니다.</span></label>
+    <label><input type="checkbox" id="svAgree"><span>위 문서의 내용을 끝까지 읽고 확인했으며, 이 창구에서 손으로 그린 서명으로 서명(날인)하는 데 동의합니다.</span></label>
     <div class="smsg" id="svMsg" role="status"></div>
     <div class="row2"><button type="button" class="btn ghost" id="svDraw">서명 쓰기</button><button type="button" class="btn dim" id="svSend">서명 보내기</button></div>
   </div>
@@ -1134,7 +1134,7 @@
   var IS_SAMSUNG = /SamsungBrowser/i.test(UA);
   var IS_ANDROID = /Android/i.test(UA);
   var IS_IOS_SAFARI = IS_IOS && !IN_APP && !/CriOS|FxiOS|EdgiOS|Whale|NAVER/i.test(UA);
-  var CHAT_URL = 'https://netax.kr/chat/';
+  var CHAT_URL = 'https://netax.kr/';
   var band = { kind: '' };
   var installEvt = null;
   function standalone() {
@@ -1151,17 +1151,17 @@
     LS.set('eum_inst_later', JSON.stringify({ n: final ? 2 : Number(v.n || 0) + 1, at: Date.now() })); hideBand();
   }
   var IOS_STEPS = '<ol><li>주소창 옆 <b>⋯</b>을 누르세요 (⋯가 없으면 <b>공유</b> 단추 — 네모에 위 화살표)</li><li><b>공유</b></li><li><b>홈 화면에 추가</b></li><li>「웹 앱으로 열기」를 켠 채 <b>추가</b></li></ol>';
-  var IOS_NOTE = '바탕화면 「이음챗」으로 처음 들어오시면 본인 확인을 한 번 더 합니다.';
+  var IOS_NOTE = '바탕화면 「이음세무컨설팅」으로 처음 들어오시면 본인 확인을 한 번 더 합니다.';
   function installBand() {
     if (!token || standalone() || IN_APP || band.kind === 'inapp' || !laterOk()) return;
     if (installEvt) {
-      showBand('install', '<b>바탕화면에 이음챗 놓기</b><div>다음부터 홈페이지를 거치지 않고 바로 들어오실 수 있습니다.</div><div class="bb"><button type="button" id="bdGo">설치</button><button type="button" class="g" id="bdLater">다음에</button></div>');
+      showBand('install', '<b>바탕화면에 이음세무컨설팅 놓기</b><div>다음부터 홈페이지를 거치지 않고 바로 들어오실 수 있습니다.</div><div class="bb"><button type="button" id="bdGo">설치</button><button type="button" class="g" id="bdLater">다음에</button></div>');
       $('bdGo').addEventListener('click', doInstall);
     } else if (IS_IOS_SAFARI) {
-      showBand('install', '<b>바탕화면에 이음챗 놓기</b>' + IOS_STEPS + '<div class="note">' + IOS_NOTE + '</div><div class="bb"><button type="button" id="bdOk">알겠습니다</button><button type="button" class="g" id="bdLater">다음에</button></div>');
+      showBand('install', '<b>바탕화면에 이음세무컨설팅 놓기</b>' + IOS_STEPS + '<div class="note">' + IOS_NOTE + '</div><div class="bb"><button type="button" id="bdOk">알겠습니다</button><button type="button" class="g" id="bdLater">다음에</button></div>');
       $('bdOk').addEventListener('click', function () { later(true); });
     } else if (IS_IOS) {
-      showBand('install', '<b>바탕화면에 이음챗 놓기</b><div>주소창 옆 <b>공유</b> 단추(네모에 위 화살표) → <b>홈 화면에 추가</b></div><div class="note">' + IOS_NOTE + '</div><div class="bb"><button type="button" id="bdOk">알겠습니다</button><button type="button" class="g" id="bdLater">다음에</button></div>');
+      showBand('install', '<b>바탕화면에 이음세무컨설팅 놓기</b><div>주소창 옆 <b>공유</b> 단추(네모에 위 화살표) → <b>홈 화면에 추가</b></div><div class="note">' + IOS_NOTE + '</div><div class="bb"><button type="button" id="bdOk">알겠습니다</button><button type="button" class="g" id="bdLater">다음에</button></div>');
       $('bdOk').addEventListener('click', function () { later(true); });
     } else return; // 설치 알림이 오지 않는 브라우저 — 띠 없이 메뉴에만
     $('bdLater').addEventListener('click', function () { later(false); });
@@ -1185,7 +1185,7 @@
     else if (IS_SAMSUNG) how = '<ol><li>아래 <b>≡</b> 메뉴</li><li><b>현재 페이지 추가</b></li><li><b>홈 화면</b></li></ol>';
     else if (IS_ANDROID) how = '<ol><li>오른쪽 위 <b>⋮</b> 메뉴</li><li><b>홈 화면에 추가</b> (또는 <b>앱 설치</b>)</li></ol>';
     else how = '<ol><li>주소창 오른쪽 끝의 <b>설치</b> 아이콘, 또는 브라우저 메뉴의 <b>앱 설치</b></li></ol>';
-    sheet('<h2>바탕화면에 설치</h2>' + how + '<p>그러면 바탕화면에 「이음챗」이 생겨, 눌러서 바로 들어오실 수 있습니다.</p><button class="btn ghost" id="mClose3">닫기</button>');
+    sheet('<h2>바탕화면에 설치</h2>' + how + '<p>그러면 바탕화면에 「이음세무컨설팅」이 생겨, 눌러서 바로 들어오실 수 있습니다.</p><button class="btn ghost" id="mClose3">닫기</button>');
     $('mClose3').addEventListener('click', closeSheet);
   }
   // [2026-12-02] 세무사님 「네이버앱에서 열었다. 다른 브라우저에서 열어도 되도록 고치고 커푸배하라」 — 카톡만 있던 바깥 열기를 모든 앱 안 브라우저로.
@@ -1203,14 +1203,14 @@
       document.removeEventListener('visibilitychange', onHide);
       if (!left && !document.hidden) copyUrl();
     }, 1800);
-    location.href = url;
+    (EMB ? window.top : window).location.href = url;
   }
   function say(t) { if ($('chat').classList.contains('hide')) gmsg(t, true); else tip(t); } // 들어가기 화면에서는 알림 줄이 안 보여 그 화면 글 자리에
   function copyUrl() {
     var done = function () { say('주소를 복사했습니다. 크롬·사파리 같은 브라우저 주소창에 붙여 넣어 여세요.'); };
     var fallback = function () {
       try { var t = document.createElement('textarea'); t.value = CHAT_URL; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); var okc = document.execCommand('copy'); t.remove(); if (okc) return done(); } catch (e) {}
-      say('주소 netax.kr/chat 을 브라우저 주소창에 적어 여세요.');
+      say('주소 netax.kr 을 브라우저 주소창에 적어 여세요.');
     };
     try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(CHAT_URL).then(done, fallback); } catch (e) {}
     fallback();
@@ -1228,6 +1228,27 @@
     $('bdX').addEventListener('click', hideBand);
   }
 
+  // [2026-12-23] netax.kr 한 쪽 창구(계획서 여섯째 판 2-가·차례 1) — netax.kr이 이 화면을 쪽 안에 띄울 때(?in=1).
+  //   맨 위 「이음세무컨설팅」은 쪽을 떠나지 않고 소개로 · 바탕화면 설치는 바깥 쪽(netax.kr — 설치하면 netax.kr이 열림)이 맡음 · 확인을 지우면 바깥 쪽 「내 방으로」도 거둠
+  var EMB = /[?&]in=1/.test(location.search) && window.parent !== window;
+  if (EMB) {
+    document.documentElement.classList.add('emb');
+    var toTop = function (m) { try { window.parent.postMessage(Object.assign({ eumWin: 1 }, m), location.origin); } catch (e) {} };
+    $('ttlLink').addEventListener('click', function (e) { e.preventDefault(); toTop({ t: 'intro' }); });
+    document.querySelector('header a.logo').addEventListener('click', function (e) { e.preventDefault(); toTop({ t: 'intro' }); });
+    var askWait = null;
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data || !e.data.eumTop) return;
+      var d = e.data;
+      if (d.t === 'canInstall') { installEvt = { prompt: function () { toTop({ t: 'install' }); }, userChoice: new Promise(function (res) { askWait = res; }) }; if (!$('chat').classList.contains('hide')) installBand(); }
+      if (d.t === 'installed') { installEvt = null; if (band.kind === 'install') hideBand(); LS.set('eum_installed', String(Date.now())); }
+      if (d.t === 'choice' && askWait) { askWait({ outcome: d.outcome }); askWait = null; }
+    });
+    standalone = function () { try { return !!(window.parent.matchMedia && (window.parent.matchMedia('(display-mode: standalone)').matches || window.parent.navigator.standalone === true)); } catch (e) { return false; } };
+    var _gate = gate; gate = function (m) { _gate(m); toTop({ t: 'out' }); };
+    var _enter = enter; enter = function () { _enter(); toTop({ t: 'in' }); };
+    toTop({ t: 'ready' });
+  }
   if (token) enter(); else gate('');
 })();
 </script>

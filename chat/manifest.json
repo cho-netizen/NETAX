@@ -1,7 +1,7 @@
 {
   "id": "/chat/",
-  "name": "이음챗 — 이음세무컨설팅",
-  "short_name": "이음챗",
+  "name": "이음세무컨설팅",
+  "short_name": "이음세무컨설팅",
   "start_url": "/chat/",
   "scope": "/chat/",
   "display": "standalone",
