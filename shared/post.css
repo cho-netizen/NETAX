@@ -1,0 +1,35 @@
+/* [2026-12-23] 홈페이지 글(/글/) 꾸밈 — 글 쪽·목록이 같이 씀. 쪽 자체는 넥스(HomePage.js)가 만든다 */
+:root{ --bg:#F7F5F0; --card:#fff; --ink:#22293A; --sub:#5E6677; --line:#E2DCCD; --navy:#0D1B3D; --gold:#8F6A18; --head:#ECDAB8; --soft:#F3ECDC; --link:#1D4C9E; }
+html.dark{ --bg:#101413; --card:#171C1B; --ink:#E9E5DC; --sub:#A9ADB5; --line:#2C3433; --navy:#F1EEE7; --gold:#E6C26A; --head:#1B2120; --soft:#1F2625; --link:#9DBDF5; color-scheme:dark; }
+*{ box-sizing:border-box; }
+html{ background:var(--bg); }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif; font-size:17px; line-height:1.8; word-break:keep-all; overflow-wrap:anywhere; -webkit-text-size-adjust:100%; }
+.wrap{ max-width:760px; margin:0 auto; padding:0 20px; }
+header{ background:var(--head); border-bottom:1px solid var(--line); }
+header .wrap{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:60px; }
+.brand{ display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:700; font-size:15px; }
+.brand img{ height:26px; width:auto; display:block; }
+.lg-d, html.dark .lg-l{ display:none !important; } html.dark .lg-d{ display:block !important; }
+.all{ color:var(--navy); font-size:14px; white-space:nowrap; }
+main.wrap{ padding-top:34px; padding-bottom:48px; }
+.tag{ color:var(--gold); font-weight:700; font-size:14px; margin:0; }
+h1{ font-size:28px; line-height:1.4; color:var(--navy); margin:6px 0 8px; letter-spacing:-.02em; }
+.by{ color:var(--sub); font-size:14px; margin:0 0 20px; }
+.sum{ background:var(--soft); border-left:4px solid var(--gold); padding:12px 16px; margin:0 0 26px; }
+.txt h2{ font-size:21px; line-height:1.45; color:var(--navy); margin:38px 0 10px; }
+.txt h3{ font-size:18px; color:var(--navy); margin:26px 0 8px; }
+.txt p{ margin:0 0 16px; } .txt ul,.txt ol{ margin:0 0 16px; padding-left:22px; } .txt li{ margin:4px 0; }
+.txt a{ color:var(--link); } .txt hr{ border:0; border-top:1px solid var(--line); margin:28px 0; }
+.txt blockquote{ margin:0 0 16px; padding:10px 16px; border-left:3px solid var(--line); color:var(--sub); font-size:16px; }
+.tw{ overflow-x:auto; margin:0 0 18px; } .tw table{ border-collapse:collapse; width:100%; font-size:15px; background:var(--card); }
+.tw th,.tw td{ border:1px solid var(--line); padding:8px 11px; text-align:left; line-height:1.55; } .tw th{ background:var(--soft); color:var(--navy); text-align:center; white-space:nowrap; } .tw td.n{ text-align:right; white-space:nowrap; }
+.note{ color:var(--sub); font-size:14px; margin:30px 0 0; }
+.ask{ margin:26px 0 0; padding:20px; background:var(--card); border:1px solid var(--line); border-radius:12px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; }
+.ask p{ margin:0; flex:1 1 260px; }
+.btn{ background:#0D1B3D; color:#fff; text-decoration:none; font-weight:700; padding:11px 24px; border-radius:8px; border:1px solid #C8A244; white-space:nowrap; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 18px; } .chips button{ font:inherit; font-size:14px; padding:5px 14px; border-radius:18px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; } .chips .on{ background:#0D1B3D; color:#fff; border-color:#C8A244; }
+.list{ list-style:none; margin:0; padding:0; border-top:1px solid var(--line); } .list li{ border-bottom:1px solid var(--line); } .list li[hidden]{ display:none; }
+.list a{ display:grid; gap:2px; padding:16px 2px; text-decoration:none; color:var(--ink); } .list b{ font-size:18px; line-height:1.5; color:var(--navy); } .list .s{ color:var(--sub); font-size:15px; line-height:1.6; } .list .d{ color:var(--sub); font-size:13px; } .list .tag{ font-size:13px; }
+.list a:hover b,.list a:focus b{ text-decoration:underline; }
+footer{ border-top:1px solid var(--line); color:var(--sub); font-size:14px; padding:18px 0 28px; } footer p{ margin:2px 0; } footer a{ color:inherit; }
+@media (max-width:480px){ body{ font-size:16px; } h1{ font-size:23px; } .txt h2{ font-size:19px; } main.wrap{ padding-top:24px; } .btn{ width:100%; text-align:center; } }
