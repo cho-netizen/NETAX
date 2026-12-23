@@ -261,3 +261,10 @@ html.dark .sheet{background:#141d33}
 html.dark .sheet-actions a,html.dark .sheet-actions button,html.dark .sheet-cancel{background:#222e4c;color:#f4efe2;box-shadow:none}
 html.dark .sheet-cancel{background:transparent;color:#aab1c2}
 html.dark .sheet-backdrop{background:rgba(0,0,0,.55)}
+
+/* v6.0 (2026-12-24) — 입구별 큰 단추(button일 수도 있음)·전문분야 줄 누름·누름 창 안내 글 */
+button.cta{border:0;font-family:inherit;cursor:pointer}
+.services a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:4px;display:inline-block;padding:3px 0}
+.services p{margin:0}
+.sheet-note{margin:2px 6px 12px;color:var(--navy);font-size:15px;line-height:1.5;word-break:keep-all;text-align:center}
+@media (max-height:700px){.services a{padding:0}}

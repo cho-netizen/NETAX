@@ -1,4 +1,4 @@
-<!-- VERSION: NETAX eCard v5.4 (2026-12-24) — netax.kr/card 한 집(계획서 여섯째 판 차례 1-나). card.netax.kr은 여기로 넘김 -->
+<!-- VERSION: NETAX eCard v6.1 (2026-12-24) — netax.kr/card 한 집(계획서 여섯째 판 차례 1-나). card.netax.kr은 여기로 넘김 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -6,14 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>이음세무컨설팅 NETAX  | 조종호 세무사</title>
   <meta name="description" content="상속준비와 자산승계의 든든한 파트너 · 국세청 37년 경력, 이음세무컨설팅 조종호 세무사">
-  <!-- 방문·누름 집계 — 홈페이지와 같은 구글 애널리틱스. ?t=qr·share·nfc는 어디로 들어왔는지(개인정보 처리방침 1·4에 적음) -->
+  <!-- 방문·누름 집계 — 홈페이지와 같은 구글 애널리틱스. ?t=는 어디로 들어왔는지(개인정보 처리방침 1·4에 적음) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-RKBTW0W1C8"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     (function(){
-      var t=(location.search.match(/[?&]t=(qr|share|nfc)(?:&|$)/)||[])[1];
+      var t=(location.search.match(/[?&]t=(qr|nfc|desk|share|sms|mail|visit|report)(?:&|$)/)||[])[1];
       gtag('config', 'G-RKBTW0W1C8', t?{campaign_source:t,campaign_medium:'ecard',campaign_name:'ecard'}:{});
     })();
   </script>
@@ -69,7 +69,7 @@
 
   <link rel="icon" href="/assets/icon/favicon-64.png">
   <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon-dark.png">
-  <link rel="stylesheet" href="style.css?v=53">
+  <link rel="stylesheet" href="style.css?v=61">
 </head>
 <body>
   <main class="ecard">
@@ -80,15 +80,36 @@
       </div>
       <div class="company"><span class="ieum">이음</span>세무컨설팅</div>
       <h1>조종호 <span class="job">세무사</span></h1>
-      <p class="tagline">상속준비와 자산승계의 든든한 파트너</p>
+      <p class="tagline" id="tagline">상속준비와 자산승계의 든든한 파트너</p>
     </header>
 
     <div class="flex-spacer" aria-hidden="true"></div>
     <div class="divider" aria-hidden="true"></div>
     <div class="flex-spacer" aria-hidden="true"></div>
 
-    <a class="cta" href="/#ask" id="ctaHome" aria-label="상담 의뢰와 고객 창구, netax.kr"><span class="cta-t">상담 의뢰 · 고객 창구</span><span class="cta-u">netax.kr</span></a>
-    <div class="quick"><a href="assets/cho-jongho.vcf?v=2" id="qSave">연락처 저장</a><button type="button" id="qShare">명함 보내기</button></div>
+    <div id="acts">
+    <a class="cta" href="/#ask" data-act="ask"><span class="cta-t">상담 의뢰 · 고객 창구</span><span class="cta-u">netax.kr</span></a>
+    <div class="quick"><a href="assets/cho-jongho.vcf?v=2" data-act="save">연락처 저장</a><button type="button" data-act="share">명함 보내기</button></div>
+    </div>
+    <script>
+    // [2026-12-24] v6.0 — 들어온 입구(?t=)에 따라 큰 단추·작은 단추 둘·인사 한 줄을 바꾼다(세무사님 「들어온 입구에 따라 반응형으로」).
+    //   만난 자리(qr·nfc·desk) 연락처 저장 / 받은 링크(share·sms·mail) 상담 의뢰 / 방문 확정(visit) 길찾기 / 보고서(report) 이음챗.
+    //   표시가 없으면 위 HTML 그대로. 만난 자리라도 이미 저장한 기기는 상담 의뢰를 크게. 첫 그림 전에 정하려고 여기에 둔다.
+    (function(){
+      var t=(location.search.match(/[?&]t=([a-z]+)/)||[])[1]||"", saved=false;
+      try{ saved=!!localStorage.getItem("card_saved"); }catch(e){}
+      var A={ask:["/#ask","상담 의뢰","상담 의뢰 · 고객 창구","netax.kr"],save:["assets/cho-jongho.vcf?v=2","연락처 저장","연락처 저장","010-6341-9354"],share:["","명함 보내기"],
+        way:["","길찾기","길찾기","시민대로 273, 215호"],call:["","전화하기"],room:["/chat/","이음챗","이음챗으로 묻기","netax.kr/chat"]};
+      var M={met:["save","ask","share","만나 뵈어 반갑습니다"],link:["ask","save","share","찾아 주셔서 감사합니다"],visit:["way","call","save","곧 뵙겠습니다. 조심히 오세요"],report:["room","call","save","보고서를 읽고 궁금한 점을 물어보세요"]};
+      var m=M[{qr:"met",nfc:"met",desk:"met",share:"link",sms:"link",mail:"link",visit:"visit",report:"report"}[t]];
+      if(!m) return;
+      if(m===M.met&&saved) m=["ask","save","share","다시 찾아 주셔서 감사합니다"];
+      function el(k,big){ var a=A[k], h=big?'<span class="cta-t">'+a[2]+'</span><span class="cta-u">'+a[3]+'</span>':a[1];
+        return a[0]?'<a '+(big?'class="cta" ':'')+'href="'+a[0]+'" data-act="'+k+'">'+h+'</a>':'<button type="button" '+(big?'class="cta" ':'')+'data-act="'+k+'">'+h+'</button>'; }
+      document.getElementById("acts").innerHTML=el(m[0],true)+'<div class="quick">'+el(m[1])+el(m[2])+'</div>';
+      document.getElementById("tagline").textContent=m[3];
+    })();
+    </script>
 
     <section class="contact" aria-label="연락처">
       <button class="row" type="button" data-sheet="phone-mobile" aria-label="휴대전화, 010-6341-9354" data-o-aria="휴대전화|mobile"><b aria-hidden="true">M</b><span class="readable number" data-o="mobile" data-o-hy>010<span class="hy">-</span>6341<span class="hy">-</span>9354</span><i aria-hidden="true">›</i></button>
@@ -104,9 +125,9 @@
     <div class="flex-spacer" aria-hidden="true"></div>
 
     <section class="services" aria-label="주요 서비스">
-      <p>상속세 · 증여세 · 양도소득세</p>
-      <p>세무조사 · 자료제출</p>
-      <p>불복청구 · 경정청구</p>
+      <p><a href="/field/inheritance/">상속세</a> · <a href="/field/gift/">증여세</a> · <a href="/field/transfer/">양도소득세</a></p>
+      <p><a href="/field/audit/">세무조사 · 자료제출</a></p>
+      <p><a href="/field/appeal/">불복청구 · 경정청구</a></p>
     </section>
 
     <div class="flex-spacer" aria-hidden="true"></div>
@@ -126,11 +147,12 @@
   </div>
   <div class="sheet-backdrop" id="sheetBackdrop" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-label="동작 선택">
+      <p class="sheet-note" id="sheetNote" hidden></p>
       <div class="sheet-actions" id="sheetActions"></div>
       <button class="sheet-cancel" type="button" id="sheetCancel">취소</button>
     </div>
   </div>
-  <script src="/shared/office.js?v=2"></script>
-  <script src="script.js?v=55"></script>
+  <script src="/shared/office.js?v=3"></script>
+  <script src="script.js?v=61"></script>
 </body>
 </html>

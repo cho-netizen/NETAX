@@ -1,10 +1,10 @@
-const VCARD = "assets/cho-jongho.vcf?v=2";
 
 // GA4 이벤트 전송 헬퍼 — 라벨 문구를 보고 이벤트명을 자동 분류
 function trackCardAction(key, label){
   if (typeof gtag !== "function") return;
   let eventName = "card_other";
-  if (label.includes("전화")) eventName = "click_phone";
+  if (label.includes("의뢰")) eventName = "click_home";
+  else if (label.includes("전화")) eventName = "click_phone";
   else if (label.includes("주소 복사")) eventName = "click_addr_copy";
   else if (label.includes("카카오맵") || label.includes("티맵")) eventName = "click_map";
   else if (label.includes("문자")) eventName = "click_sms";
@@ -32,16 +32,28 @@ function openTmap(){
   document.addEventListener("visibilitychange", ()=>{ if(document.hidden) clearTimeout(t); }, {once:true});
   location.href = "tmap://"+q;
 }
+// [2026-12-24] v6.0 — 첫 글을 채워 드림(아이폰은 &body=, 그 밖은 ?body=)
+const HELLO = "전자명함 보고 연락드립니다.\n성함: \n문의 내용: ";
+const SMS = "sms:"+dg(O.mobile)+(TMAP_OS==="ios"?"&":"?")+"body="+encodeURIComponent(HELLO);
+const MAIL = "mailto:"+O.email+"?subject="+encodeURIComponent("[문의] ")+"&body="+encodeURIComponent(HELLO);
+// 업무 시간(평일 9~18시, 넥스 예약 기준과 같음) 밖이면 글로 남기기를 먼저
+const OFF_NOTE = "지금은 업무 시간(평일 9~18시)이 아닙니다. 글로 남겨 주시면 업무 시간에 확인하고 연락드리겠습니다.";
+const isOpen = () => typeof O.isOpen !== "function" || O.isOpen();
+const callSheet = calls => () => isOpen() ? {actions:[...calls,["문자 보내기",SMS]]} : {note:OFF_NOTE,actions:[["문자 보내기",SMS],["상담 의뢰 남기기","/#ask"],...calls]};
+const TEL_M = "tel:"+dg(O.mobile), TEL_O = "tel:"+dg(O.office);
 const sheets = {
-  "phone-office": {actions:[["전화하기","tel:"+dg(O.office)],["연락처 저장", VCARD]]},
-  "phone-mobile": {actions:[["전화하기","tel:"+dg(O.mobile)],["문자 보내기","sms:"+dg(O.mobile)],["연락처 저장", VCARD]]},
-  "fax": {actions:[["번호 복사", () => copyText(O.fax)],["연락처 저장", VCARD]]},
-  "email": {actions:[["이메일 보내기","mailto:"+O.email],["연락처 저장", VCARD]]},
-  "address": {actions:[["네이버지도 열기","https://map.naver.com/p/search/"+encodeURIComponent(O.addr1+" "+O.addr2)],["카카오맵 열기","https://map.kakao.com/link/search/"+encodeURIComponent(O.addr1)],["구글지도 열기","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(O.addr1)],...(TMAP_OS?[["티맵 열기", openTmap]]:[]),["주소 복사", () => copyText(O.addrFull || O.addr1+" "+O.addr2)],["연락처 저장", VCARD]]}
+  "call": callSheet([["휴대전화로 전화하기",TEL_M],["사무실로 전화하기",TEL_O]]),
+  "saved": {note:"휴대폰에 뜬 연락처 화면에서 「저장」까지 누르시면 끝납니다.",actions:[["상담 의뢰하기","/#ask"],["가족에게 명함 보내기",()=>shareCard("card_share_after_save")]]},
+  "phone-office": callSheet([["전화하기",TEL_O]]),
+  "phone-mobile": callSheet([["전화하기",TEL_M]]),
+  "fax": {actions:[["번호 복사", () => copyText(O.fax)]]},
+  "email": {actions:[["이메일 보내기",MAIL]]},
+  "address": {actions:[["네이버지도 열기","https://map.naver.com/p/search/"+encodeURIComponent(O.addr1+" "+O.addr2)],["카카오맵 열기","https://map.kakao.com/link/search/"+encodeURIComponent(O.addr1)],["구글지도 열기","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(O.addr1)],...(TMAP_OS?[["티맵 열기", openTmap]]:[]),["주소 복사", () => copyText(O.addrFull || O.addr1+" "+O.addr2)]]}
 };
 
 const backdrop = document.getElementById("sheetBackdrop");
 const actionsEl = document.getElementById("sheetActions");
+const noteEl = document.getElementById("sheetNote");
 const cancelEl = document.getElementById("sheetCancel");
 
 document.querySelectorAll("[data-sheet]").forEach(btn=>{
@@ -49,8 +61,10 @@ document.querySelectorAll("[data-sheet]").forEach(btn=>{
 });
 
 function openSheet(key){
-  const sheet = sheets[key];
+  const sheet = typeof sheets[key] === "function" ? sheets[key]() : sheets[key];
   if(!sheet) return;
+  noteEl.hidden = !sheet.note; noteEl.textContent = sheet.note || "";
+  cancelEl.textContent = key === "saved" ? "닫기" : "취소";
   actionsEl.innerHTML = "";
   sheet.actions.forEach(([label, action])=>{
     if(typeof action === "function"){
@@ -73,6 +87,11 @@ function openSheet(key){
 function closeSheet(){backdrop.hidden=true;actionsEl.innerHTML="";}
 cancelEl.addEventListener("click",closeSheet);
 backdrop.addEventListener("click",e=>{if(e.target===backdrop) closeSheet();});
+// 연락처 저장을 누른 뒤 이어서 할 일(상담 의뢰·가족에게 보내기) — 모든 저장 자리에서 같게
+function afterSave(){
+  try{ localStorage.setItem("card_saved", String(Date.now())); }catch(e){}
+  setTimeout(()=>openSheet("saved"),900);
+}
 async function copyText(text){
   try{ await navigator.clipboard.writeText(text); }
   catch(e){
@@ -82,7 +101,6 @@ async function copyText(text){
 // [2026.12.22] v4.0 — 맨 위 「상담 의뢰 · 고객 창구」(netax.kr), 종이명함 보기·저장·보내기. 카카오 상담 줄은 걷음.
 // [2026-12-24] v5.3 — 첫 화면 「연락처 저장」·「명함 보내기」(누름 창·명함보기 안에 숨어 있던 것을 꺼냄). 보내는 주소의 ?t=share는 보낸 링크로 들어온 방문을 세는 표시
 const SHARE_URL = "https://netax.kr/card/?t=share", SHARE_TITLE = "이음세무컨설팅 조종호 세무사";
-document.getElementById("qSave").addEventListener("click",()=>trackCardAction("quick","연락처 저장"));
 // [2026-12-24] v5.4 — 세무사님 「그냥 종이명함 전후면을 모두 보내주면 되지 않나?」: 종이명함 앞·뒤 그림 두 장과 명함 주소를 함께 보낸다. 그림을 못 받는 기기는 주소만.
 //   그림은 미리 받아 둔다 — 누른 뒤 받으면 늦어져 아이폰이 보내기 창을 막는다.
 let paperFiles = null;
@@ -102,8 +120,16 @@ async function shareCard(ev){
   }catch(e){ if (e && e.name==="AbortError") return; } // 보내기 창을 닫은 경우
   await copyText(SHARE_URL); alert("명함 주소를 복사했습니다. 카톡이나 문자에 붙여 넣으세요.\n"+SHARE_URL);
 }
-document.getElementById("qShare").addEventListener("click",()=>shareCard("card_share"));
-document.getElementById("ctaHome").addEventListener("click",()=>{ if (typeof gtag==="function") gtag('event','click_home',{event_category:'engagement',event_label:'cta:상담 의뢰'}); });
+document.getElementById("acts").addEventListener("click",e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const k = b.dataset.act;
+  if (k==="save"){ trackCardAction("quick","연락처 저장"); afterSave(); }
+  else if (k==="share") shareCard("card_share");
+  else if (k==="way") openSheet("address");
+  else if (k==="call") openSheet("call");
+  else if (typeof gtag==="function") gtag('event',k==="room"?'click_room':'click_home',{event_category:'engagement',event_label:'cta:'+(k==="room"?'이음챗':'상담 의뢰')});
+});
+document.querySelectorAll(".services a").forEach(a=>a.addEventListener("click",()=>{ if (typeof gtag==="function") gtag('event','click_field',{event_category:'engagement',event_label:a.textContent}); }));
 (function(){
   const pv=document.getElementById("pv"), ps=document.getElementById("ps"), pn=document.getElementById("pn"), sv=document.getElementById("psave");
   const imgs=ps.querySelectorAll("img");

@@ -400,6 +400,7 @@
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   var token = LS.get('eum_token') || '', myName = LS.get('eum_name') || '';
   var did = LS.get('eum_did'); if (!did) { did = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); LS.set('eum_did', did); }
+  var askField = ''; try { askField = decodeURIComponent((location.search.match(/[?&]f=([^&]*)/) || [])[1] || ''); } catch (e) {} // [2026-12-24] 전문분야 쪽에서 온 분야 — 의뢰 창에서 미리 골라 둠
   var askWant = /[?&]ask=1/.test(location.search); // [2026-12-23 차례 2] 소개 쪽 「자문 의뢰」 단추로 열렸을 때 — 본인 확인 뒤 의뢰 창부터
   var goneIds = {}; // [2026-12-17] 세무사가 회수한 글 번호 — 이미 그린 말풍선을 흔적 없이 걷고, 실시간으로 늦게 와도 다시 그리지 않는다
   var msgs = [], byId = {}, lastAt = 0, timer = null, busyRead = false, fastUntil = 0, firstLoad = true, signStates = {};
@@ -1509,6 +1510,7 @@
       var fs = ASK_FORM[st.field] || [];
       $('akForm').innerHTML = fs.map(function (k, i) { return '<div class="fr"><span>' + esc(k) + '</span><input type="text" class="akFv" data-k="' + esc(k) + '" maxlength="200"></div>'; }).join('');
     });
+    if (askField) { var fb = Array.prototype.filter.call($('akField').children, function (b) { return b.getAttribute('data-v') === askField; })[0]; askField = ''; if (fb) fb.click(); }
     pick($('akSale1'), 'sale'); pick($('akPur'), 'pur');
     $('akCall').addEventListener('change', function () { show($('akCallWhen'), this.checked); check(); });
     $('akPx').addEventListener('change', function () { show($('akPxBox'), this.checked); });
@@ -1661,7 +1663,7 @@
       if (d.t === 'canInstall') { installEvt = { prompt: function () { toTop({ t: 'install' }); }, userChoice: new Promise(function (res) { askWait = res; }) }; if (!$('chat').classList.contains('hide')) installBand(); }
       if (d.t === 'installed') { installEvt = null; if (band.kind === 'install') hideBand(); LS.set('eum_installed', String(Date.now())); }
       if (d.t === 'choice' && askWait) { askWait({ outcome: d.outcome }); askWait = null; }
-      if (d.t === 'ask') { if (token) askOpen(); else { askWant = true; gmsg('자문 의뢰는 휴대폰 본인 확인 뒤에 보내실 수 있습니다.', true); } } // [2026-12-23 차례 2] 소개 쪽 「자문 의뢰」
+      if (d.t === 'ask') { askField = d.field || ''; if (token) askOpen(); else { askWant = true; gmsg('자문 의뢰는 휴대폰 본인 확인 뒤에 보내실 수 있습니다.', true); } } // [2026-12-23 차례 2] 소개 쪽 「자문 의뢰」
     });
     standalone = function () { try { return !!(window.parent.matchMedia && (window.parent.matchMedia('(display-mode: standalone)').matches || window.parent.navigator.standalone === true)); } catch (e) { return false; } };
     var _gate = gate; gate = function (m) { _gate(m); toTop({ t: 'out' }); };

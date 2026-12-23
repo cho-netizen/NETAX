@@ -154,6 +154,7 @@
   .fields .section-head h2{ background:transparent; border:1px solid rgba(255,255,255,0.2); border-left:4px solid var(--gold); color:#fff; }
   .field-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:0; background:none; }
   .field-card{ padding:0 20px 48px 20px; position:relative; border-right:1px solid rgba(255,255,255,0.15); }
+  a.field-card{ display:block; color:inherit; text-decoration:none; } a.field-card h4::after{ content:" ›"; font-weight:400; } a.field-card:hover h4{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; }
   .field-card:last-child{ border-right:none; }
   .field-card h4{ font-family:'Noto Serif KR',serif; font-size:26px; color:var(--gold); margin-bottom:12px; font-weight:700; }
   .field-card p{ font-size:13.5px; color:#B7BCCC; line-height:1.6; }
@@ -349,38 +350,38 @@
       <h2>전문분야</h2>
     </div>
     <div class="field-grid">
-      <div class="field-card">
+      <a class="field-card" href="/field/inheritance/">
         <h4>상속세</h4>
         <p>상속재산 평가, 상속세 절세 구조 설계, 상속세 신고 및 납부 전략</p>
-      </div>
-      <div class="field-card">
+      </a>
+      <a class="field-card" href="/field/gift/">
         <h4>증여세</h4>
         <p>증여세 리스크 관리, 부담부증여·일반증여 구조 설계, 증여세 최소화 전략</p>
-      </div>
-      <div class="field-card">
+      </a>
+      <a class="field-card" href="/field/transfer/">
         <h4>양도소득세</h4>
         <p>양도소득세 신고, 부동산 매매·증여 절세 설계</p>
-      </div>
-      <div class="field-card">
+      </a>
+      <a class="field-card" href="/field/audit/">
         <h4>세무조사·자료제출</h4>
         <p>세무조사 사전 대비, 조사 중 대응, 자료 제출 및 이의 제기</p>
-      </div>
-      <div class="field-card">
+      </a>
+      <a class="field-card" href="/field/appeal/">
         <h4>불복청구·경정청구</h4>
         <p>이의신청, 심사청구, 조세심판원 심판청구, 경정청구 진행</p>
-      </div>
-      <div class="field-card">
+      </a>
+      <a class="field-card" href="/field/family-corp/">
         <h4>가족법인·가업승계</h4>
         <p>가족법인 설립, 현물출자, 법인전환, 가업승계 구조 설계</p>
-      </div>
-      <div class="field-card">
+      </a>
+      <a class="field-card" href="/field/bookkeeping/">
         <h4>기장·세무조정</h4>
         <p>개인·법인 장부 작성과 결산, 종합소득세·법인세 세무조정, 성실신고확인</p>
-      </div>
-      <div class="field-card">
+      </a>
+      <a class="field-card" href="/field/payroll/">
         <h4>부가세·원천세·4대보험</h4>
         <p>부가가치세·원천세 정기 신고, 급여·연말정산, 4대보험 취득·상실 신고</p>
-      </div>
+      </a>
     </div>
   </div>
 </section>
@@ -535,9 +536,9 @@
   function hasTok() { try { return !!localStorage.getItem('eum_token'); } catch (e) { return false; } }
   function post(m) { try { fr.contentWindow.postMessage(Object.assign({ eumTop: 1 }, m), location.origin); } catch (e) {} }
   function count(name) { try { gtag('event', name, { event_category: 'engagement' }); } catch (e) {} }
-  function openWin(push, ask) {
-    if (!fr.getAttribute('src')) fr.setAttribute('src', '/chat/?in=1' + (ask ? '&ask=1' : ''));
-    else if (ask) post({ t: 'ask' }); // [2026-12-23 차례 2] 이미 떠 있는 창구면 의뢰 창만
+  function openWin(push, ask, field) { // field = 전문분야 쪽에서 온 분야(#ask=상속)
+    if (!fr.getAttribute('src')) fr.setAttribute('src', '/chat/?in=1' + (ask ? '&ask=1' + (field ? '&f=' + encodeURIComponent(field) : '') : ''));
+    else if (ask) post({ t: 'ask', field: field || '' }); // [2026-12-23 차례 2] 이미 떠 있는 창구면 의뢰 창만
     win.hidden = false; document.body.classList.add('win-on');
     if (push !== false && !(history.state && history.state.win)) { try { history.pushState({ win: 1 }, ''); } catch (e) {} }
     try { fr.focus(); } catch (e) {}
@@ -591,9 +592,10 @@
   $('privacyX').addEventListener('click', function () { pv.style.display = 'none'; });
   pv.addEventListener('click', function (e) { if (e.target === pv) pv.style.display = 'none'; });
   // 명함 「상담 의뢰」 등 다른 쪽에서 #ask로 오면 의뢰 창부터
-  if (location.hash === '#ask') {
+  if (/^#ask(=|$)/.test(location.hash)) {
+    var askF = ''; try { askF = decodeURIComponent(location.hash.slice(5)); } catch (e) {}
     try { history.replaceState({ intro: 1 }, '', location.pathname); } catch (e) {}
-    openWin(true, true);
+    openWin(true, true, askF);
   }
   else if (location.hash === '#privacy') { try { history.replaceState(null, '', location.pathname); } catch (e) {} pOpen(); }
   // 본인 확인한 기기 — 열자마자 내 방(뒤로 누르면 소개)
@@ -604,6 +606,6 @@
 })();
 </script>
 
-<script src="/shared/office.js?v=1"></script>
+<script src="/shared/office.js?v=3"></script>
 </body>
 </html>
