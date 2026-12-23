@@ -81,6 +81,8 @@
   .pvbar .ver{ flex:none; font-size:11.5px; background:#FFF1C2; color:#7A5A00; border-radius:8px; padding:0 6px; line-height:18px; }
   .pvbar button, .pvfoot button{ flex:none; height:34px; border-radius:8px; border:1px solid #B08A2A; background:#F3E3B8; color:#1F2430; padding:0 12px; font-size:14px; }
   .pvbody{ flex:1; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch; padding:8px 0; }
+  .pvbody.nosel{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  @media print{ .pv{ display:none !important; } }
   .pvin{ margin:0 auto; }
   .pvin canvas, .pvin img{ display:block; width:100%; height:auto; background:#fff; margin:0 auto 8px; box-shadow:0 1px 4px rgba(0,0,0,.4); }
   .pvfoot{ flex:none; display:flex; align-items:center; gap:8px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:#1F2430; color:#fff; font-size:13.5px; }
@@ -587,8 +589,9 @@
         var v = m.who === 'tax' ? vers[m.id + '#' + i] : null;
         var fr = el('div', 'file' + (v && v.old ? ' old' : '')); fr.appendChild(el('span', 'ic', kindLabel(f))); fr.appendChild(el('span', 'nm', f.name));
         if (v && v.n > 1) fr.appendChild(el('span', 'ver', '수정 ' + (v.n - 1)));
-        if (m.who === 'tax' && f.get >= 0) { var b = el('button', '', '열기'); b.type = 'button'; b.addEventListener('click', function () { openFile(m.id, f.get, f.name, b); }); fr.appendChild(b); }
+        if (m.who === 'tax' && f.get >= 0) { var b = el('button', '', '열기'); b.type = 'button'; b.addEventListener('click', function () { openAny(m.id, f, b); }); fr.appendChild(b); }
         bub.appendChild(fr);
+        if (f.view && !(f.view.off === 2 && v && v.old)) bub.appendChild(el('div', 'oldnote', viewNote(f))); // [2026-12-23 차례 5] 보기만
         if (f.item) bub.appendChild(el('div', 'oldnote', '받을 서류 · ' + f.item));
         if (v && v.old) bub.appendChild(el('div', 'oldnote', '지난 판 — 아래에 새 판이 있습니다'));
       });
@@ -782,6 +785,45 @@
     }).catch(function () { if (btn) { btn.disabled = false; btn.textContent = '열기'; } tip('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); });
   }
 
+  // ── [2026-12-23 차례 5] 「보기만」 보고서 — 원본은 오지 않고 쪽 그림만 몇 장씩 받아 그린다(eum_page). 저장·인쇄 단추 없음 ─────
+  function viewEnd(f) { return f.view.off ? 1 : f.view.until < Date.now() ? 2 : 0; }
+  function viewNote(f) { var e = viewEnd(f), u = new Date(f.view.until); return e === 1 ? (f.view.off === 2 ? '새 판이 있어 닫힌 보고서' : '보기가 닫힌 보고서') : e === 2 ? '보기 기간이 지났습니다' : '보기만 · ' + (u.getMonth() + 1) + '월 ' + u.getDate() + '일까지'; }
+  function openAny(id, f, btn) { if (f.view) openView(id, f, btn); else openFile(id, f.get, f.name, btn); }
+  function openView(id, f, btn, dob) {
+    var back = function () { if (btn) { btn.disabled = false; btn.textContent = '열기'; } };
+    if (btn) { btn.disabled = true; btn.textContent = '여는 중…'; }
+    var ask = function (from) { return api('eum_page', { token: token, id: id, idx: f.get, from: from, dob: from ? '' : dob || '' }); };
+    ask(0).then(function (r) {
+      back();
+      if (r && r.auth === false) return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.');
+      if (r && r.needDob) return askDob(r.message, function (v) { openView(id, f, btn, v); });
+      if (r && r.view) { f.view = r.view; draw(); } // 그사이 닫히거나 늘어난 기간을 화면에도
+      if (!r || !r.ok) return tip((r && r.message) || '보고서를 열지 못했습니다.');
+      var v = fileVers()[id + '#' + f.get] || { n: 1 };
+      pvOpen({ mid: id, name: f.name, ver: (v.n > 1 ? '수정 ' + (v.n - 1) + ' · ' : '') + viewNote(f) }, 'view');
+      var gen = PV.gen, box = $('pvIn'); box.innerHTML = '';
+      for (var i = 0; i < r.total; i++) { var c = document.createElement('canvas'); c.style.aspectRatio = '210 / 297'; box.appendChild(c); }
+      var cs = box.querySelectorAll('canvas');
+      function put(q) { (q.pages || []).forEach(function (b64, k) { var im = new Image(), c = cs[q.from + k]; im.onload = function () { if (gen !== PV.gen || !c) return; c.width = im.naturalWidth; c.height = im.naturalHeight; c.style.aspectRatio = ''; c.getContext('2d').drawImage(im, 0, 0); }; im.src = 'data:image/jpeg;base64,' + b64; }); return q.from + (q.pages || []).length; }
+      function more(from) {
+        if (gen !== PV.gen || from >= r.total) return;
+        ask(from).then(function (q) { if (gen !== PV.gen) return; if (!q || !q.ok) { pvMsg((q && q.message) || '나머지 쪽을 받지 못했습니다. 닫고 다시 열어 주세요.'); return; } more(put(q)); }).catch(function () { if (gen === PV.gen) { $('pvToast').textContent = '연결이 고르지 않아 나머지 쪽을 받지 못했습니다. 닫고 다시 열어 주세요.'; show($('pvToast'), true); } });
+      }
+      pvPage(); more(put(r));
+    }).catch(function () { back(); tip('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); });
+  }
+  function reportsOpen() { // 메뉴 「받은 보고서」 — 📤로 보낸 것만, 새것부터
+    var got = [], vs = fileVers(); msgs.forEach(function (m) { if (m.who === 'tax') (m.files || []).forEach(function (f, i) { if (f.rep && f.get >= 0) got.push({ m: m, f: f, v: vs[m.id + '#' + i] }); }); });
+    sheet('<h2>받은 보고서</h2><div id="rl"></div><button class="btn ghost" id="rClose">닫기</button>'); $('rClose').addEventListener('click', closeSheet);
+    var l = $('rl'), day = ''; if (!got.length) l.appendChild(el('p', '', '아직 받은 보고서가 없습니다.'));
+    got.sort(function (a, b) { return b.m.at - a.m.at; }).forEach(function (g) {
+      var d = ymd(g.m.at); if (d !== day) { day = d; l.appendChild(el('div', 'dcase', d)); }
+      var b = el('button', 'item ditem'); b.type = 'button'; b.appendChild(el('span', 'nm', g.f.name.replace(/\.pdf$/i, '') + (g.v && g.v.n > 1 ? ' (수정 ' + (g.v.n - 1) + ')' : '')));
+      var s = [g.v && g.v.old ? '지난 판' : '', g.f.view && !(g.v && g.v.old && g.f.view.off === 2) ? viewNote(g.f) : ''].filter(Boolean).join(' · '); if (s) b.appendChild(el('span', 'st' + (g.f.view && !viewEnd(g.f) ? ' sent' : ''), s));
+      b.addEventListener('click', function () { closeSheet(); openAny(g.m.id, g.f, null); }); l.appendChild(b);
+    });
+  }
+
   // ── [2026-12-17] 판 표시 — 세무사가 같은 이름 파일을 다시 보내면 뒤의 것에 「수정 n」, 앞의 것은 「지난 판」 ─────
   //  화면이 받은 글(최근 300개)에서 센다 — 이미 보낸 파일에도 그대로 붙는다. 드라이브 파일 이름은 바꾸지 않는다
   function fileVers() {
@@ -822,12 +864,14 @@
   function pvOpen(file, kind) {
     PV.file = file; PV.doc = null; PV.zoom = 1; PV.gen++; PV.rendered = 0;
     $('pvNm').textContent = file.name; $('pvVer').textContent = file.ver; show($('pvVer'), !!file.ver);
+    show($('pvSave'), kind !== 'view'); $('pvBody').classList.toggle('nosel', kind === 'view'); // 보기만은 저장 단추 없음
     $('pvPg').textContent = ''; $('pvIn').style.width = '100%'; $('pvIn').style.maxWidth = '860px'; show($('pv'), true); $('pvBody').scrollTop = 0;
     try { if (!(history.state && history.state.pv)) history.pushState({ pv: 1 }, ''); } catch (e) {} // 휴대폰 「뒤로」가 이음챗을 떠나지 않고 보기 창만 닫게
     if (kind === 'img') {
       var p = $('pvIn'); p.innerHTML = ''; var im = new Image(); im.alt = file.name; im.src = URL.createObjectURL(new Blob([file.bytes], { type: file.mime })); p.appendChild(im); return;
     }
     pvMsg('여는 중…');
+    if (kind === 'view') return;
     var gen = PV.gen;
     needPdfjs().then(function () {
       return pdfjsLib.getDocument({ data: file.bytes.slice(), isEvalSupported: false }).promise; // isEvalSupported:false — 악성 PDF 막기(CVE-2024-4367 공식 완화책)
@@ -1245,9 +1289,9 @@
   $('menuBtn').addEventListener('click', function () {
     var dark = document.documentElement.classList.contains('dark');
     var left = (DOCS && DOCS.todo) || 0;
-    sheet('<h2>메뉴</h2><button class="item" id="mDocs">받을 서류' + (left ? '<span class="cnt">' + left + '</span>' : '') + '</button><button class="item" id="mFiles">받은 파일</button><button class="item" id="mMine">내가 보낸 서류</button><button class="item" id="mAsk">자문 의뢰</button><button class="item" id="mTheme">' + (dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기') + '</button>' + (standalone() ? '' : '<button class="item" id="mHome">바탕화면에 설치</button>') + '<button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
+    sheet('<h2>메뉴</h2><button class="item" id="mDocs">받을 서류' + (left ? '<span class="cnt">' + left + '</span>' : '') + '</button><button class="item" id="mReps">받은 보고서</button><button class="item" id="mFiles">받은 파일</button><button class="item" id="mMine">내가 보낸 서류</button><button class="item" id="mAsk">자문 의뢰</button><button class="item" id="mTheme">' + (dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기') + '</button>' + (standalone() ? '' : '<button class="item" id="mHome">바탕화면에 설치</button>') + '<button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
     $('mClose').addEventListener('click', closeSheet);
-    $('mDocs').addEventListener('click', docsOpen); $('mMine').addEventListener('click', mineOpen); // [차례 4]
+    $('mDocs').addEventListener('click', docsOpen); $('mMine').addEventListener('click', mineOpen); $('mReps').addEventListener('click', reportsOpen); // [차례 4]
     $('mAsk').addEventListener('click', function () { askOpen(); }); // [2026-12-23 차례 2]
     // [2026-11-30] 어두운 화면·밝은 화면 고르기 — 이 기기에 기억한다
     $('mTheme').addEventListener('click', function () { setTheme(!dark); closeSheet(); });
@@ -1258,7 +1302,7 @@
       if (!got.length) fl.appendChild(el('p', '', '아직 받은 파일이 없습니다.'));
       got.reverse().forEach(function (g) {
         var b = el('button', 'item'); b.type = 'button'; b.appendChild(el('span', '', g.f.name)); b.appendChild(el('span', 'small', '  ' + (g.v && g.v.n > 1 ? '수정 ' + (g.v.n - 1) + ' · ' : '') + (g.v && g.v.old ? '지난 판 · ' : '') + ymd(g.m.at)));
-        b.addEventListener('click', function () { closeSheet(); openFile(g.m.id, g.f.get, g.f.name, null); }); fl.appendChild(b);
+        b.addEventListener('click', function () { closeSheet(); openAny(g.m.id, g.f, null); }); fl.appendChild(b);
       });
       $('mClose2').addEventListener('click', closeSheet);
     });
