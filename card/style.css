@@ -221,7 +221,8 @@ h1{margin:5px 0 0;color:var(--deep);font-size:26.4px;line-height:1.1;font-weight
 .row .email{font-weight:700;letter-spacing:.12em;display:inline-block;transform:scaleX(1.08);transform-origin:left center}
 .cta-u{font-weight:700;letter-spacing:.13em}
 .trust.tp{flex-direction:row;align-items:center;justify-content:center;gap:16px}
-.trust.tp .pic{height:96px;width:auto;display:block}
+.trust.tp .pic{height:96px;aspect-ratio:72.3/96;display:block;position:relative;overflow:hidden;flex:none}
+.trust.tp .pic img{position:absolute;left:8.3%;top:3.1%;height:96.9%;width:auto;max-width:none;display:block}
 .trust.tp .tt{display:flex;flex-direction:column;justify-content:center}
 @media(max-width:360px){.row .number{letter-spacing:.07em}.row .email{letter-spacing:.09em}}
 @media(max-height:760px){.trust.tp .pic{height:84px}}
@@ -229,7 +230,13 @@ h1{margin:5px 0 0;color:var(--deep);font-size:26.4px;line-height:1.1;font-weight
 
 /* v5.1 (2026-12-23) — 야간 색: 남색 바탕·금색 한 갈래. html.dark는 index.html 머리의 일출·일몰 판정이 붙인다(기기 설정이 아니라 넥스와 같은 시각 기준) */
 .logo-night{display:none}
-.trust.tp .pic{border-radius:12px;padding:3px 6px 0}
+.trust.tp .pic{border-radius:12px}
+/* 상호는 종이명함처럼 「이음」 굵게·「세무컨설팅」 가늘게, 「이음」은 로고 T와 같은 금색 갈래 */
+.company{font-weight:500}
+.ieum{color:#b07d12;font-weight:900}
+html.dark .ieum{color:#e3bd62}
+/* 직함은 종이명함(대표세무사 : 조종호 = 약 0.6)처럼 이름보다 작고 가늘게 */
+h1 .job{font-size:.6em;font-weight:500;letter-spacing:.02em}
 html.dark{--bg:#080e1c;--card:#0d1528;--ink:#e8e4d8;--line:#2b3650;--button-text:#f4efe2;--navy:#f4efe2;--deep:#fffaf0;--gold-dark:#e3bd62;color-scheme:dark}
 html.dark .logo-day{display:none}
 html.dark .logo-night{display:block}
@@ -239,7 +246,9 @@ html.dark .row i{color:#e3bd62}
 html.dark .cta{background:linear-gradient(180deg,#ecca78 0%,#d3a748 100%);color:#0d1b3d;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 html.dark .cta-u{color:#0d1b3d}
 html.dark .row.paperrow{background:transparent;border-color:#d3a748;box-shadow:none}
-html.dark .trust.tp .pic{background:linear-gradient(180deg,#f3ead2 0%,#dccda4 100%)}
+html.dark .trust.tp .pic{aspect-ratio:66/96;background:linear-gradient(180deg,#f3ead2 0%,#dccda4 100%)}
+/* 그림 속 얼굴이 어깨 한가운데보다 왼쪽이라, 야간 네모에서는 얼굴을 가운데에 맞추고 어깨는 양 끝까지 채운다 */
+html.dark .trust.tp .pic img{left:1.5%;height:115%}
 html.dark .sheet{background:#141d33}
 html.dark .sheet-actions a,html.dark .sheet-actions button,html.dark .sheet-cancel{background:#222e4c;color:#f4efe2;box-shadow:none}
 html.dark .sheet-cancel{background:transparent;color:#aab1c2}
