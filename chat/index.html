@@ -102,6 +102,16 @@
   .sheet h2{ font-size:17px; color:var(--navy); margin-bottom:10px; }
   .sheet .item{ display:block; width:100%; text-align:left; background:#fff; border:0; border-top:1px solid var(--line); padding:14px 2px; font-size:16px; }
   .sheet .item:first-of-type{ border-top:0; }
+  /* [2026-12-23 차례 4] 받을 서류·내가 보낸 서류 */
+  #menuBtn{ position:relative; }
+  .cnt{ display:inline-block; min-width:18px; height:18px; line-height:18px; padding:0 5px; margin-left:6px; border-radius:9px; background:#B3261E; color:#fff; font-size:12px; font-weight:700; text-align:center; vertical-align:middle; }
+  #menuBtn .cnt{ position:absolute; top:-7px; right:-7px; margin:0; }
+  .sheet .dcase{ font-size:14px; font-weight:700; color:#8F6A18; margin:14px 0 2px; }
+  .sheet .ditem{ display:flex; align-items:center; gap:10px; }
+  .sheet .ditem .nm{ flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+  .sheet .st{ flex:none; font-size:12.5px; font-weight:700; border-radius:10px; padding:2px 9px; background:#FBE9E7; color:#8C1D18; }
+  .sheet .st.sent{ background:#FFF1C2; color:#6B5310; }
+  .sheet .st.ok{ background:#E2F1E5; color:#1E5B2C; }
   .sheet p{ font-size:14.5px; color:#4A5266; margin:6px 0; }
   /* 촬영·파일 단추는 글 칸 윗줄에 */
   #bar{ flex-wrap:wrap; }
@@ -243,6 +253,8 @@
   html.dark .ask .akBtn, html.dark .sheet .acct button{ background:#3A3318; color:#F3E7C8; }
   html.dark #band .bb button.g{ background:#2A3142; color:#E7EAF1; border-color:#56617B; }
   html.dark .sheet ol{ color:#C3CADA; }
+  html.dark .sheet .dcase{ color:#E3C77F; }
+  html.dark .sheet .st{ background:#4A2523; color:#FFD9D4; } html.dark .sheet .st.sent{ background:#4A3F1C; color:#F6E3AE; } html.dark .sheet .st.ok{ background:#1F4029; color:#CDEBD4; }
   /* [2026-12-01] 서명할 문서 — 세무사가 보낸 수임계약서·위임장에 손가락으로 서명(넥스 서버 EumSign.js) */
   .signcard{ margin-top:8px; padding:9px 10px; border:1.5px solid var(--gold); border-radius:10px; background:#FFFBF0; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
   .signcard .sn{ flex:1 1 150px; font-weight:700; color:var(--navy); font-size:15px; }
@@ -393,7 +405,7 @@
   // [2026-12-01] 새 글 읽기·글 보내기는 빠른 작은 서버(callFast — config.js)로 먼저, 안 되면 넥스 서버로 다시. 보낸 글의 마무리(세무사 알림)는 넥스 서버가 뒤에서
   function api(action, data) {
     var p = Object.assign({ action: action }, data || {});
-    if ((action === 'eum_read' || action === 'eum_send') && typeof callFast === 'function') {
+    if ((action === 'eum_read' || action === 'eum_send' || action === 'eum_docs') && typeof callFast === 'function') {
       return callFast(p).then(function (r) {
         if (!r || r.fallback) return callGas(p);
         if (action === 'eum_send' && r.ok && r.after) { try { callGas({ action: 'eum_after', token: p.token }).catch(function () {}); } catch (e) {} }
@@ -453,6 +465,7 @@
     msgs = []; byId = {}; goneIds = {}; lastAt = 0; firstLoad = true; signStates = {}; seenSent = 0; $('list').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
     read(); startPoll(); installBand(); fbStart();
     askInfoLoad(); // [2026-12-23 차례 2] 착수금 입금 대기 띠
+    DOCS = null; docsBadge(); docsLoad(); // [차례 4] 받을 서류 수
     if (askWant) { askWant = false; setTimeout(askOpen, 200); } // 「자문 의뢰」로 들어오셨으면 의뢰 창부터
   }
   // [2026-12-01 최고 속도] 세무사님 「카카오채널과 같은 속도감 … 작동이 멈춘 것으로 오해하는 일이 생기면 절대 안된다」 —
@@ -511,7 +524,7 @@
       if (r.visit && JSON.stringify(r.visit) !== JSON.stringify(visitState)) { visitState = r.visit; added = true; }
       if (r.askState !== undefined && askInfo && ((askInfo.ask && askInfo.ask.state) || '') !== (r.askState === '끝' ? '' : r.askState)) askInfoLoad(); // [차례 3] 입금 확인·검토·정산으로 바뀌면 머리 띠도
       if (added || firstLoad) { var stick = nearBottom() || firstLoad; draw(); if (stick) toBottom(); }
-      if (fromTax && !firstLoad) fastUntil = Date.now() + 120000;
+      if (fromTax && !firstLoad) { fastUntil = Date.now() + 120000; docsSoon(); }
       firstLoad = false;
       reportSeen();
   }
@@ -576,6 +589,7 @@
         if (v && v.n > 1) fr.appendChild(el('span', 'ver', '수정 ' + (v.n - 1)));
         if (m.who === 'tax' && f.get >= 0) { var b = el('button', '', '열기'); b.type = 'button'; b.addEventListener('click', function () { openFile(m.id, f.get, f.name, b); }); fr.appendChild(b); }
         bub.appendChild(fr);
+        if (f.item) bub.appendChild(el('div', 'oldnote', '받을 서류 · ' + f.item));
         if (v && v.old) bub.appendChild(el('div', 'oldnote', '지난 판 — 아래에 새 판이 있습니다'));
       });
       if (m.text) { var t = el('div'); linkify(t, m.text); bub.appendChild(t); }
@@ -681,33 +695,37 @@
   function tip(t) { var e = $('tip'); e.textContent = t; show(e, true); clearTimeout(tip.t); tip.t = setTimeout(function () { show(e, false); }, 6000); }
 
   // ── 사진·파일 보내기 ─────────────────────────────────────
-  $('clip').addEventListener('click', function () { $('pick').click(); });
+  $('clip').addEventListener('click', function () { pickItem = null; $('pick').click(); });
   $('pick').addEventListener('change', function () {
     var fs = Array.prototype.slice.call(this.files || []); this.value = '';
     if (!fs.length || !token) return;
     if (fs.length > 30) { tip('한 번에 30개까지 보낼 수 있습니다. 나누어 보내 주세요.'); fs = fs.slice(0, 30); }
-    var m = localMsg({ files: fs.map(function (f) { return { name: f.name, kind: /^image\//.test(f.type) ? 'img' : /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? 'pdf' : 'file', get: -1 }; }) });
-    m.jobs = fs.map(function (f) { return { file: f, done: false }; }); m.batch = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    pushFiles(m);
+    var it = pickItem; pickItem = null; sendFiles(fs, it);
   });
+  // [2026-12-23 차례 4] it = 「받을 서류」에서 고른 항목({ id, label }) — 없으면 보통 파일 제출
+  var pickItem = null;
+  function sendFiles(fs, it) {
+    var m = localMsg({ files: fs.map(function (f) { return { name: f.name, kind: /^image\//.test(f.type) ? 'img' : /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? 'pdf' : 'file', get: -1, item: it ? it.label : undefined }; }) });
+    m.jobs = fs.map(function (f) { return { file: f, done: false }; }); m.batch = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); m.item = it ? it.id : '';
+    pushFiles(m);
+  }
   // 촬영 — 홈페이지 「문서스캔」과 같은 공용 스캔 도구를 누를 때만 불러와 쓴다. 만든 PDF는 파일 보내기와 같은 길로 올린다.
   function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   var scanReady = null;
-  $('scanBtn').addEventListener('click', function () {
+  $('scanBtn').addEventListener('click', function () { openScan(null); });
+  function openScan(it) {
     if (!token) return;
-    var b = this; b.disabled = true;
+    var b = $('scanBtn'); b.disabled = true;
     scanReady = scanReady || loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js').then(function () { return loadScript('/shared/scan-tool.js'); });
     scanReady.then(function () {
       b.disabled = false;
       NetaxScan.open({ actions: [{ label: '보내기', primary: true, handler: function (docs) {
         if (!docs || !docs.length) return false;
-        var fs = docs.map(function (d) { return new File([d.bytes], String(d.name || '서류') + '.pdf', { type: 'application/pdf' }); });
-        var m = localMsg({ files: fs.map(function (f) { return { name: f.name, kind: 'pdf', get: -1 }; }) });
-        m.jobs = fs.map(function (f) { return { file: f, done: false }; }); m.batch = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        pushFiles(m); return true;
+        var fs = docs.map(function (d) { return new File([d.bytes], String(it ? it.label.replace(/[\\/:*?"<>|]/g, ' ') : d.name || '서류') + '.pdf', { type: 'application/pdf' }); });
+        sendFiles(fs, it); return true;
       } }] });
     }).catch(function () { b.disabled = false; scanReady = null; tip('촬영 화면을 불러오지 못했습니다. 잠시 뒤 다시 해 주세요.'); });
-  });
+  }
   function b64of(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.onerror = rej; r.readAsDataURL(blob); }); }
   // 큰 사진은 긴 변 2,200으로 줄여 보낸다(글자가 읽히는 크기). 못 줄이는 형식은 그대로.
   function shrink(file) {
@@ -731,11 +749,11 @@
     var left = m.jobs.filter(function (j) { return !j.done; }), total = m.jobs.length, failed = '';
     function next() {
       var j = left.shift();
-      if (!j) { if (failed) { m.state = 'fail'; draw(); tip(failed); } else { m.state = 'ok'; m.local = false; fastUntil = Date.now() + 120000; draw(); } return; }
+      if (!j) { if (failed) { m.state = 'fail'; draw(); tip(failed); } else { m.state = 'ok'; m.local = false; fastUntil = Date.now() + 120000; draw(); } if (m.item) docsLoad(); return; }
       m.prog = '보내는 중 ' + (total - left.length) + '/' + total; draw();
       shrink(j.file).then(function (s) {
         if (s.blob.size > 10 * 1024 * 1024) { j.done = true; failed = '10MB가 넘는 파일은 보낼 수 없습니다: ' + j.file.name; return next(); }
-        return b64of(s.blob).then(function (b64) { return api('eum_upload', { token: token, name: s.name, mime: s.mime || 'application/octet-stream', b64: b64, batch: m.batch }); }).then(function (r) {
+        return b64of(s.blob).then(function (b64) { return api('eum_upload', { token: token, name: s.name, mime: s.mime || 'application/octet-stream', b64: b64, batch: m.batch, item: m.item || undefined }); }).then(function (r) {
           if (r && r.auth === false) { gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); return; }
           if (!r || !r.ok) { failed = (r && r.message) || '보내지 못한 파일이 있습니다.'; if (r && r.message && !/잠시|연결/.test(r.message)) j.done = true; return next(); }
           j.done = true; if (r.id && !byId[r.id]) { m.id = r.id; byId[r.id] = m; } if (r.at) { m.at = r.at; if (r.at > lastAt) lastAt = r.at; }
@@ -1164,11 +1182,72 @@
   }
   if (document.documentElement.classList.contains('dark')) setTheme(true);
 
+  // ── [2026-12-23 차례 4] 받을 서류 · 내가 보낸 서류 ─────────────────────
+  //  세무사가 「서류요청」으로 이 방에 보낸 항목만 온다(서버 EumDocs.js). 항목을 누르면 「이 서류 내기」 — 그 항목의 사건으로 바로 들어가고 「냄」이 된다.
+  //  상태 셋: 아직 → 냄 · 확인 전 → 확인함. 메뉴 단추의 작은 숫자 = 아직인 것
+  var DOCS = null, docsT = [];
+  function docsBadge() {
+    var b = $('menuBtn'), c = b.querySelector('.cnt'), n = (DOCS && DOCS.todo) || 0;
+    if (!n) { if (c) c.remove(); b.removeAttribute('aria-label'); return; }
+    if (!c) { c = el('span', 'cnt'); b.appendChild(c); } c.textContent = n; b.setAttribute('aria-label', '메뉴 — 받을 서류 ' + n + '개 남음');
+  }
+  function docsLoad() {
+    var tok = token; if (!tok) return Promise.resolve(null);
+    return api('eum_docs', { token: tok }).then(function (r) {
+      if (tok !== token) return null;
+      if (r && r.auth === false) { gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); return null; }
+      if (!r || !r.ok) return null; DOCS = r; docsBadge(); return r;
+    }).catch(function () { return null; });
+  }
+  function docsSoon() { docsT.forEach(clearTimeout); docsT = [6000, 25000].map(function (t) { return setTimeout(docsLoad, t); }); } // 요청 글이 온 바로 뒤에 목록이 올라온다
+  function dayLab(d) { return /^\d{4}-\d{2}-\d{2}/.test(d || '') ? Number(d.slice(5, 7)) + '월 ' + Number(d.slice(8, 10)) + '일' : ''; }
+  function docsWait(title, draw) { // 받아 둔 것이 있으면 곧바로 그리고, 새로 읽어 다시 그린다
+    sheet('<h2>' + title + '</h2><div id="dl"></div><button class="btn ghost" id="dClose">닫기</button>'); $('dClose').addEventListener('click', closeSheet);
+    var dl = $('dl'); if (DOCS) draw(dl); else dl.appendChild(el('p', '', '불러오는 중입니다…'));
+    docsLoad().then(function (r) { if (!dl.isConnected) return; if (!r) { if (!DOCS) { dl.innerHTML = ''; dl.appendChild(el('p', '', '연결이 고르지 않습니다. 잠시 뒤 다시 열어 주세요.')); } return; } dl.innerHTML = ''; draw(dl); });
+  }
+  function docsOpen() {
+    docsWait('받을 서류', function (dl) {
+      if (!DOCS.cases.length) return dl.appendChild(el('p', '', '지금 요청드린 서류가 없습니다.'));
+      dl.appendChild(el('p', '', '항목을 누르면 그 서류를 바로 내실 수 있습니다.'));
+      DOCS.cases.forEach(function (c) {
+        dl.appendChild(el('div', 'dcase', c.name));
+        c.items.forEach(function (x) {
+          var b = el('button', 'item ditem'); b.type = 'button'; b.appendChild(el('span', 'nm', x.label));
+          b.appendChild(el('span', 'st ' + x.state, x.state === 'ok' ? '확인함' : x.state === 'sent' ? '냄 · 확인 전' : '아직'));
+          b.addEventListener('click', function () { docsGive(x); }); dl.appendChild(b);
+        });
+      });
+    });
+  }
+  function docsGive(x) {
+    var day = dayLab(x.day);
+    sheet('<h2 id="dgT"></h2><p id="dgP"></p>' + (x.state === 'ok' ? '' : '<button class="btn" id="dgScan">촬영해서 내기</button><button class="btn" id="dgFile">파일 골라 내기</button>') + '<button class="btn ghost" id="dgBack">받을 서류로 돌아가기</button>');
+    $('dgT').textContent = x.label;
+    $('dgP').textContent = x.state === 'ok' ? '세무사가 받은 것을 확인했습니다. 더 내지 않으셔도 됩니다.' : x.state === 'sent' ? (day ? day + '에 ' : '') + '내셨습니다. 세무사가 곧 확인합니다. 빠진 장이 있거나 다시 내시려면 아래를 눌러 주세요.' : '이 서류를 찍거나 파일로 골라 내 주세요. 여러 장도 한 번에 내실 수 있습니다.';
+    $('dgBack').addEventListener('click', docsOpen);
+    if ($('dgScan')) $('dgScan').addEventListener('click', function () { closeSheet(); openScan({ id: x.id, label: x.label }); });
+    if ($('dgFile')) $('dgFile').addEventListener('click', function () { closeSheet(); pickItem = { id: x.id, label: x.label }; $('pick').click(); });
+  }
+  function mineOpen() {
+    docsWait('내가 보낸 서류', function (dl) {
+      if (!DOCS.mine.length) return dl.appendChild(el('p', '', '아직 보내신 서류가 없습니다.'));
+      var day = ''; DOCS.mine.forEach(function (f) {
+        var d = ymd(f.at); if (d !== day) { day = d; dl.appendChild(el('div', 'dcase', d)); }
+        var b = el('button', 'item ditem'); b.type = 'button'; b.appendChild(el('span', 'nm', (f.item ? f.item + ' — ' : '') + f.name));
+        b.appendChild(el('span', 'st ' + (f.state === 'ok' ? 'ok' : 'sent'), f.state === 'ok' ? '세무사 확인함' : f.state === 'case' ? '접수됨' : '전달됨'));
+        b.addEventListener('click', function () { closeSheet(); openFile(f.id, f.idx, f.name, null); }); dl.appendChild(b);
+      });
+    });
+  }
+
   // ── 더 보기 ───────────────────────────────────────────
   $('menuBtn').addEventListener('click', function () {
     var dark = document.documentElement.classList.contains('dark');
-    sheet('<h2>메뉴</h2><button class="item" id="mAsk">자문 의뢰</button><button class="item" id="mFiles">받은 파일 모아 보기</button><button class="item" id="mTheme">' + (dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기') + '</button>' + (standalone() ? '' : '<button class="item" id="mHome">바탕화면에 설치</button>') + '<button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
+    var left = (DOCS && DOCS.todo) || 0;
+    sheet('<h2>메뉴</h2><button class="item" id="mDocs">받을 서류' + (left ? '<span class="cnt">' + left + '</span>' : '') + '</button><button class="item" id="mFiles">받은 파일</button><button class="item" id="mMine">내가 보낸 서류</button><button class="item" id="mAsk">자문 의뢰</button><button class="item" id="mTheme">' + (dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기') + '</button>' + (standalone() ? '' : '<button class="item" id="mHome">바탕화면에 설치</button>') + '<button class="item" id="mOut">다른 분으로 들어가기</button><button class="item" id="mClose">닫기</button>');
     $('mClose').addEventListener('click', closeSheet);
+    $('mDocs').addEventListener('click', docsOpen); $('mMine').addEventListener('click', mineOpen); // [차례 4]
     $('mAsk').addEventListener('click', function () { askOpen(); }); // [2026-12-23 차례 2]
     // [2026-11-30] 어두운 화면·밝은 화면 고르기 — 이 기기에 기억한다
     $('mTheme').addEventListener('click', function () { setTheme(!dark); closeSheet(); });
