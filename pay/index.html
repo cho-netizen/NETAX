@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- [2026-12-24] 계좌 안내 쪽 — 넥스 「QR 보기 › 계좌」를 찍은 고객에게만 보인다. 세무사님 「계좌 QR은 넥스의 「QR 보기」에만 두고, 돈을 내실 고객에게만 화면으로 보여줄 예정이다」.
+     계좌는 잠긴 글(LOCK)로만 두고 여는 열쇠는 QR 주소의 # 뒤에 있다 — 주소만 치면 안 보이고, 남이 다른 계좌로 바꿔 이 쪽을 흉내 낼 수도 없다.
+     계좌가 바뀌면 같은 열쇠로 LOCK만 다시 만들면 QR은 그대로 쓴다. 검색에 올리지 않고, 홈페이지·전자명함 어디에서도 잇지 않는다. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<title>입금 계좌 안내 | 이음세무컨설팅</title>
+<link rel="icon" href="/assets/icon/favicon-32.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#F6F1E4;color:#0D1B3D;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;display:flex;align-items:center;justify-content:center;padding:16px;word-break:keep-all}
+main{width:100%;max-width:400px;background:#fff;border-radius:16px;padding:24px 20px;text-align:center;box-shadow:0 4px 20px rgba(13,27,61,.12)}
+img{width:150px;height:auto}
+.of{font-size:16px;margin:2px 0 18px}
+h1{font-size:19px;margin:0 0 12px}
+.ac{background:#F6F1E4;border-radius:12px;padding:16px 10px;margin-bottom:14px}
+.bk{font-size:17px}
+.no{font-size:clamp(23px,7.4vw,29px);font-weight:700;margin:4px 0;white-space:nowrap;user-select:all;-webkit-user-select:all}
+.nm{font-size:16px}
+button,a.b{display:block;width:100%;min-height:52px;border-radius:12px;font:inherit;font-size:18px;font-weight:700;margin-top:10px;cursor:pointer;text-decoration:none;line-height:50px;padding:0}
+#cp{background:#0D1B3D;color:#F3D48A;border:1px solid #0D1B3D}
+.ap{display:flex;gap:10px}
+.ap a.b{background:#fff;color:#0D1B3D;border:1px solid #B08A2A;font-size:17px}
+#msg{min-height:44px;margin:12px 0 0;font-size:15px;line-height:1.45;color:#4A5266}
+</style>
+</head>
+<body>
+<main>
+  <img src="/assets/netax-logo-light.png" alt="NETAX">
+  <div class="of"><b>이음</b>세무컨설팅</div>
+  <div id="ok" hidden>
+    <h1>입금 계좌</h1>
+    <div class="ac"><div class="bk" id="bk"></div><div class="no" id="no"></div><div class="nm" id="nm"></div></div>
+    <button type="button" id="cp">계좌번호 복사</button>
+    <div class="ap"><a class="b" id="ts">토스로</a><a class="b" id="kk">카카오페이로</a></div>
+    <p id="msg" role="status">보내는 분 성함으로 보내 주시면 확인이 빠릅니다.</p>
+  </div>
+  <p id="no0">계좌를 여는 중입니다.</p>
+</main>
+<script>
+(function(){
+  var LOCK = '+DCv8WR+CVdbGW22gqG9nTNSOe5ZWNXoSDsl4cq9PSCaG/8t3yfmUvCOrRwDOAvUAbBuBSSROMb55sKiAo65gmEjdBHPq6/0ixVsQXpqDaBx6ArToQ/n6HOtyFfEIRLSFTgdC3JzsFD8QHLJIn0CRnlNnGjZEwIa2uKHOqTx1809Wv67Cji5iDf+r7JUUH1kRw==';
+  var $ = function(i){ return document.getElementById(i); };
+  function bytes(b){ return Uint8Array.from(atob(b), function(c){ return c.charCodeAt(0); }); }
+  async function open(){
+    try{
+      var k = location.hash.slice(1); if (!k) throw 0;
+      var raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k));
+      var key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), d = bytes(LOCK);
+      var a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:d.slice(0,12) }, key, d.slice(12))));
+      $('bk').textContent = a.bank; $('no').textContent = a.no; $('nm').textContent = '예금주 ' + a.name;
+      var n = a.no.replace(/\D/g, '');
+      $('cp').onclick = async function(){
+        try{ await navigator.clipboard.writeText(n); }
+        catch(e){ var t = document.createElement('textarea'); t.value = n; document.body.appendChild(t); t.select(); var ok = false; try{ ok = document.execCommand('copy'); }catch(x){} t.remove(); if (!ok){ $('msg').textContent = '복사가 안 되는 휴대폰입니다. 위 번호를 길게 눌러 복사해 주세요.'; return; } }
+        $('msg').textContent = '복사했습니다. 쓰시는 은행 앱을 열어 붙여 넣어 주세요.';
+      };
+      $('ts').href = 'supertoss://send?bank=' + encodeURIComponent(a.toss) + '&accountNo=' + n + '&origin=qr';
+      // 카카오페이 — 카카오페이 「계좌송금 앱링크 가이드 v1.0」(2023-02-13)의 주소 모양(은행 코드·계좌번호). 토스 주소는 공식 글을 못 찾은 모양이다.
+      var kq = 'money/to/bank?bank_code=' + a.code + '&bank_account_number=' + n;
+      $('kk').href = 'kakaopay://' + kq;
+      function miss(app, next){ setTimeout(function(){ if (document.hidden) return; if (next) { next(); miss(app); return; } $('msg').textContent = app + ' 앱이 열리지 않으면 「계좌번호 복사」를 눌러 쓰시는 은행 앱에서 보내 주세요.'; }, 1500); }
+      $('ts').addEventListener('click', function(){ miss('토스'); });
+      // 안드로이드에서 카카오페이 앱이 없으면 카카오톡 안의 카카오페이로 한 번 더(아이폰은 「열까요?」 창이 떠 있는 동안 겹치므로 하지 않는다)
+      $('kk').addEventListener('click', function(){ miss('카카오페이', /Android/i.test(navigator.userAgent) ? function(){ location.href = 'kakaotalk://kakaopay/' + kq; } : null); });
+      $('no0').hidden = true; $('ok').hidden = false;
+    }catch(e){ $('ok').hidden = true; $('no0').hidden = false; $('no0').textContent = '계좌는 사무소에서 보여 드리는 QR을 찍으셔야 보입니다. 문의: 031-342-9354'; }
+  }
+  addEventListener('hashchange', open); open();
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-<!-- VERSION: NETAX eCard v5.1 (2026-12-23) — netax.kr/card 한 집(계획서 여섯째 판 차례 1-나). card.netax.kr은 여기로 넘김 -->
+<!-- VERSION: NETAX eCard v5.4 (2026-12-24) — netax.kr/card 한 집(계획서 여섯째 판 차례 1-나). card.netax.kr은 여기로 넘김 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -6,6 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>이음세무컨설팅 NETAX  | 조종호 세무사</title>
   <meta name="description" content="상속준비와 자산승계의 든든한 파트너 · 국세청 37년 경력, 이음세무컨설팅 조종호 세무사">
+  <!-- 방문·누름 집계 — 홈페이지와 같은 구글 애널리틱스. ?t=qr·share·nfc는 어디로 들어왔는지(개인정보 처리방침 1·4에 적음) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RKBTW0W1C8"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    (function(){
+      var t=(location.search.match(/[?&]t=(qr|share|nfc)(?:&|$)/)||[])[1];
+      gtag('config', 'G-RKBTW0W1C8', t?{campaign_source:t,campaign_medium:'ecard',campaign_name:'ecard'}:{});
+    })();
+  </script>
   <meta name="theme-color" id="themeColor" content="#ffffff">
   <script>
   // 주간·야간 저절로 — 넥스와 같은 기준(안양 사무실 일출·일몰, 미국 해양대기청 계산식). 해가 지면 어둡게, 뜨면 밝게.
@@ -46,19 +57,19 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이음세무컨설팅 NETAX">
   <meta property="og:title" content="조종호 세무사 · 이음세무컨설팅">
-  <meta property="og:description" content="자산승계의 든든한 파트너 · 국세청 37 년 경력">
-  <meta property="og:image" content="https://netax.kr/card/assets/og-image.png">
+  <meta property="og:description" content="상속 · 증여 · 양도 · 세무조사 | 국세청 경력 37년">
+  <meta property="og:image" content="https://netax.kr/card/assets/og-paper.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://netax.kr/card/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="조종호 세무사 · 이음세무컨설팅">
-  <meta name="twitter:description" content="자산승계의 든든한 파트너 · 국세청 37 년 경력">
-  <meta name="twitter:image" content="https://netax.kr/card/assets/og-image.png">
+  <meta name="twitter:description" content="상속 · 증여 · 양도 · 세무조사 | 국세청 경력 37년">
+  <meta name="twitter:image" content="https://netax.kr/card/assets/og-paper.jpg">
 
   <link rel="icon" href="/assets/icon/favicon-64.png">
   <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon-dark.png">
-  <link rel="stylesheet" href="style.css?v=52">
+  <link rel="stylesheet" href="style.css?v=53">
 </head>
 <body>
   <main class="ecard">
@@ -77,6 +88,7 @@
     <div class="flex-spacer" aria-hidden="true"></div>
 
     <a class="cta" href="/#ask" id="ctaHome" aria-label="상담 의뢰와 고객 창구, netax.kr"><span class="cta-t">상담 의뢰 · 고객 창구</span><span class="cta-u">netax.kr</span></a>
+    <div class="quick"><a href="assets/cho-jongho.vcf?v=2" id="qSave">연락처 저장</a><button type="button" id="qShare">명함 보내기</button></div>
 
     <section class="contact" aria-label="연락처">
       <button class="row" type="button" data-sheet="phone-mobile" aria-label="휴대전화, 010-6341-9354" data-o-aria="휴대전화|mobile"><b aria-hidden="true">M</b><span class="readable number" data-o="mobile" data-o-hy>010<span class="hy">-</span>6341<span class="hy">-</span>9354</span><i aria-hidden="true">›</i></button>
@@ -84,7 +96,7 @@
       <button class="row" type="button" data-sheet="email" aria-label="이메일, tax@netax.kr" data-o-aria="이메일|email"><b aria-hidden="true">E</b><span class="readable email" data-o="email">tax@netax.kr</span><i aria-hidden="true">›</i></button>
       <button class="row address" type="button" data-sheet="address" aria-label="주소, 안양시 동안구 시민대로 273 효성인텔리안 215호"><b aria-hidden="true">A</b><span><span class="addr-line1" data-o="addr1">안양시 동안구 시민대로&nbsp;273</span><br><em data-o="addr2">효성인텔리안 215호</em></span><i aria-hidden="true">›</i></button>
       <button class="row" type="button" data-sheet="fax" aria-label="팩스, 0508-118-0935" data-o-aria="팩스|fax"><b aria-hidden="true">F</b><span class="readable number" data-o="fax" data-o-hy>0508<span class="hy">-</span>118<span class="hy">-</span>0935</span><i aria-hidden="true">›</i></button>
-      <button class="row paperrow" type="button" id="paperOpen" aria-label="종이명함 보기와 저장"><b aria-hidden="true"></b><span class="readable">종이명함</span><i aria-hidden="true">›</i></button>
+      <button class="row paperrow" type="button" id="paperOpen" aria-label="명함 보기와 저장"><b aria-hidden="true"></b><span class="readable">명함보기</span><i aria-hidden="true">›</i></button>
     </section>
 
     <div class="flex-spacer" aria-hidden="true"></div>
@@ -107,9 +119,9 @@
       <p class="office-career" data-o="careers.2">동안양세무서장 역임</p>
     </div></section>
   </main>
-  <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="종이명함">
+  <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="명함보기">
     <div class="pn" id="pn">앞면 1 / 2 — 옆으로 밀면 뒷면</div>
-    <div class="ps" id="ps"><img src="assets/card/card-front.jpg" alt="종이명함 앞면"><img src="assets/card/card-back.jpg" alt="종이명함 뒷면" loading="lazy"></div>
+    <div class="ps" id="ps"><img src="assets/card/card-front.jpg" alt="명함 앞면"><img src="assets/card/card-back.jpg" alt="명함 뒷면" loading="lazy"></div>
     <div class="pb"><a class="s" id="psave" href="assets/card/card-front.jpg" download="이음세무컨설팅_조종호_명함_앞면.jpg">휴대폰에 저장</a><button class="s" type="button" id="pshare">보내기</button><button class="x" type="button" id="pclose">닫기</button></div>
   </div>
   <div class="sheet-backdrop" id="sheetBackdrop" hidden>
@@ -118,7 +130,7 @@
       <button class="sheet-cancel" type="button" id="sheetCancel">취소</button>
     </div>
   </div>
-  <script src="/shared/office.js?v=1"></script>
-  <script src="script.js?v=50"></script>
+  <script src="/shared/office.js?v=2"></script>
+  <script src="script.js?v=55"></script>
 </body>
 </html>

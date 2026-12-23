@@ -228,6 +228,14 @@ h1{margin:5px 0 0;color:var(--deep);font-size:26.4px;line-height:1.1;font-weight
 @media(max-height:760px){.trust.tp .pic{height:84px}}
 @media(max-height:700px){.trust.tp .pic{height:74px}}
 
+/* v5.3 (2026-12-24) — 첫 화면 「연락처 저장 | 명함 보내기」 */
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:86%;margin:-4px auto 10px;flex:0 0 auto}
+.quick a,.quick button{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 6px;border:1.5px solid #1f2a44;border-radius:12px;background:transparent;color:#1f2a44;font:inherit;font-size:15.5px;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap}
+.quick a:active,.quick button:active{transform:translate(1px,1px)}
+@media(max-height:760px){.quick{margin:-6px auto 6px}.quick a,.quick button{min-height:36px}}
+@media(max-height:700px){.cta{padding:8px 10px;margin-bottom:10px}.quick a,.quick button{min-height:33px;font-size:14.5px}}
+html.dark .quick a,html.dark .quick button{border-color:#d3a748;color:#ecca78}
+
 /* v5.1 (2026-12-23) — 야간 색: 남색 바탕·금색 한 갈래. html.dark는 index.html 머리의 일출·일몰 판정이 붙인다(기기 설정이 아니라 넥스와 같은 시각 기준) */
 .logo-night{display:none}
 .trust.tp .pic{border-radius:12px}
