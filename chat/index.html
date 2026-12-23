@@ -248,6 +248,7 @@
   .signcard .sn{ flex:1 1 150px; font-weight:700; color:var(--navy); font-size:15px; }
   .signcard .ss{ flex:0 0 100%; font-size:13px; color:#6B5310; }
   .signcard button{ height:36px; padding:0 14px; border:1px solid #B08A2A; background:#F3E3B8; color:var(--navy); border-radius:8px; font-size:14.5px; font-weight:700; }
+  .vslots{ flex:0 0 100%; display:flex; flex-direction:column; gap:6px; } .signcard .vslots button{ width:100%; height:42px; font-size:15.5px; } .signcard .vother{ background:none; border-color:var(--line); font-weight:400; }
   .signcard.done{ border-color:#2C6E49; background:#F1F8F3; } .signcard.done .ss{ color:#2C6E49; }
   .signcard.off{ border-color:var(--line); background:#F4F2ED; } .signcard.off .sn{ color:var(--mute); text-decoration:line-through; }
   #signv{ position:fixed; inset:0; z-index:30; background:#E7E4DC; display:flex; flex-direction:column; }
@@ -499,7 +500,7 @@
       (r.list || []).forEach(function (m) {
         if (m.at > lastAt) lastAt = m.at;
         if (goneIds[m.id]) return;
-        if (byId[m.id] && byId[m.id].live) { var lv = byId[m.id]; lv.live = false; lv.at = m.at; lv.files = m.files; lv.sign = m.sign; added = true; return; } // [2026-12-01] 실시간으로 먼저 뜬 글 — 서버 줄로 바꿔 끼움
+        if (byId[m.id] && byId[m.id].live) { var lv = byId[m.id]; lv.live = false; lv.at = m.at; lv.files = m.files; lv.sign = m.sign; lv.visit = m.visit; added = true; return; } // [2026-12-01] 실시간으로 먼저 뜬 글 — 서버 줄로 바꿔 끼움
         if (byId[m.id]) { if (byId[m.id].local) { byId[m.id].local = false; byId[m.id].files = m.files; byId[m.id].state = 'ok'; added = true; } return; }
         // 내가 보낸 글이 「보냈음」 답보다 새 글 알림으로 먼저 왔으면 — 보내는 중인 그 말풍선에 붙인다(겹쳐 두 번 보이지 않게)
         var mine = m.who === 'me' && !(m.files || []).length ? msgs.filter(function (x) { return x.local && !x.jobs && x.state === 'sending' && x.text === m.text; })[0] : null;
@@ -507,6 +508,8 @@
         m.state = 'ok'; msgs.push(m); byId[m.id] = m; added = true; if (m.who !== 'me') fromTax = true;
       });
       if (r.signs && JSON.stringify(r.signs) !== JSON.stringify(signStates)) { signStates = r.signs; added = true; signAutoFinish(); }
+      if (r.visit && JSON.stringify(r.visit) !== JSON.stringify(visitState)) { visitState = r.visit; added = true; }
+      if (r.askState !== undefined && askInfo && ((askInfo.ask && askInfo.ask.state) || '') !== (r.askState === '끝' ? '' : r.askState)) askInfoLoad(); // [차례 3] 입금 확인·검토·정산으로 바뀌면 머리 띠도
       if (added || firstLoad) { var stick = nearBottom() || firstLoad; draw(); if (stick) toBottom(); }
       if (fromTax && !firstLoad) fastUntil = Date.now() + 120000;
       firstLoad = false;
@@ -577,6 +580,7 @@
       });
       if (m.text) { var t = el('div'); linkify(t, m.text); bub.appendChild(t); }
       if (m.sign) bub.appendChild(signCard(m.sign));
+      if (m.visit) bub.appendChild(visitCard(m.visit)); // [2026-12-23 차례 3] 방문 시간 고르기
       var meta = el('div', 'meta');
       if (m.state === 'sending') { meta.textContent = m.prog || (Date.now() - m.at < 2500 ? hm(m.at) : '보내는 중…'); if (!m.prog) meta.style.opacity = '.55'; } // [2026-12-01 최고 속도] 글은 누르는 즉시 시각과 함께 — 2.5초를 넘길 때만 「보내는 중」
       else if (m.state === 'fail') { meta.textContent = '보내지 못했습니다 · 다시 보내기'; meta.className = 'meta err'; meta.addEventListener('click', function () { retry(m); }); }
@@ -899,6 +903,35 @@
     else if (state === '끝') { var b3 = el('button', '', '서명본 보기'); b3.type = 'button'; b3.addEventListener('click', function () { if (SV && SV.pdfUrl && SV.sid === sid) { saveUrl(SV.pdfUrl, SV.doc + '_서명본.pdf'); } else tip('서명본은 세무사에게 전달되었습니다. 필요하시면 세무사에게 사본을 부탁해 주세요.'); }); box.appendChild(b3); box.appendChild(el('div', 'ss', '서명을 마쳤습니다 · ' + (st.doneAt ? ymd(st.doneAt) + ' ' + hm(st.doneAt) : ''))); }
     else box.appendChild(el('div', 'ss', '세무사가 거둔 요청입니다.'));
     return box;
+  }
+  // [2026-12-23 차례 3] 방문 시간 고르기 — 세무사가 보낸 시간(셋까지) 가운데 하나를 누르면 그 자리에서 확정. 보낸 뒤 48시간이 지나면 못 고름
+  var visitState = null, visitBusy = false;
+  function visitLab(s) { var d = new Date(s.d + 'T00:00:00+09:00'), h = Number(s.t.slice(0, 2)); return Number(s.d.slice(5, 7)) + '월 ' + Number(s.d.slice(8, 10)) + '일(' + '일월화수목금토'.charAt(d.getDay()) + ') ' + (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시' + (s.t.slice(3) === '00' ? '' : ' ' + s.t.slice(3) + '분'); }
+  function visitCard(vid) {
+    var v = visitState && visitState.id === vid ? visitState : null, live = v && v.state === '고르는 중' && Date.now() < v.exp, box = el('div', 'signcard' + (v && v.state === '확정' ? ' done' : live ? '' : ' off'));
+    box.appendChild(el('span', 'sn', v && v.state === '확정' && v.pick >= 0 ? visitLab(v.slots[v.pick]) + ' 방문' : '방문 시간 고르기'));
+    if (live) {
+      var g = el('div', 'vslots'); v.slots.forEach(function (s, i) { var b = el('button', '', visitLab(s)); b.type = 'button'; b.disabled = visitBusy; b.addEventListener('click', function () { visitAsk(vid, i, s); }); g.appendChild(b); }); box.appendChild(g);
+      var o = el('button', 'vother', '다른 시간이 필요합니다'); o.type = 'button'; o.disabled = visitBusy; o.addEventListener('click', function () { visitOther(vid); }); box.appendChild(o);
+    } else box.appendChild(el('div', 'ss', !v ? '지난 안내입니다.' : v.state === '확정' ? '확정되었습니다. 바꾸셔야 하면 이 방에 글로 남겨 주세요.' : v.state === '다른 시간' ? '다른 시간을 청하셨습니다. 다시 안내드리겠습니다.' : '고르실 수 있는 때가 지났습니다. 원하시는 시간을 글로 남겨 주세요.'));
+    return box;
+  }
+  function visitAsk(vid, i, s) {
+    sheet('<h2>방문 시간</h2><p><b>' + esc(visitLab(s)) + '</b>에 사무소로 오시는 것으로 확정할까요?</p><button type="button" class="btn" id="vyGo">확정하기</button><button type="button" class="btn ghost" id="vyX">그만두기</button>');
+    $('vyX').addEventListener('click', closeSheet); $('vyGo').addEventListener('click', function () { this.disabled = true; this.textContent = '확정하는 중…'; visitSend({ vid: vid, i: i }); });
+  }
+  function visitOther(vid) {
+    sheet('<h2>다른 시간</h2><p>오실 수 있는 날과 시간을 적어 주세요.</p><textarea id="vyT" rows="3" maxlength="200" placeholder="예: 다음 주 화·목 오후"></textarea><button type="button" class="btn" id="vyGo">보내기</button><button type="button" class="btn ghost" id="vyX">그만두기</button>');
+    $('vyX').addEventListener('click', closeSheet); $('vyGo').addEventListener('click', function () { this.disabled = true; visitSend({ vid: vid, other: $('vyT').value.trim() }); });
+  }
+  function visitSend(p) {
+    if (visitBusy) return; visitBusy = true;
+    callGas(Object.assign({ action: 'eum_visit_pick', token: token }, p)).then(function (r) {
+      visitBusy = false; if (r && r.auth === false) { closeSheet(); return gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); }
+      closeSheet(); if (r && r.visit) visitState = r.visit; draw(); toBottom();
+      if (!r || !r.ok) { tip((r && r.message) || '보내지 못했습니다. 잠시 뒤 다시 해 주세요.'); return; }
+      tip(p.i === undefined ? '전달했습니다.' : '방문 시간을 확정했습니다. 확정 문자를 보내 드립니다.'); fastUntil = Date.now() + 60000; read(true);
+    }).catch(function () { visitBusy = false; closeSheet(); tip('연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'); read(true); });
   }
   function saveUrl(url, name) { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   function u8(b64) { var bin = atob(b64), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return arr; }
@@ -1293,9 +1326,11 @@
     if (!token) return Promise.resolve(null);
     return api('eum_ask_info', { token: token }).then(function (r) { if (r && r.auth === false) { gate('다시 확인이 필요합니다. 번호를 한 번 더 확인해 주세요.'); return null; } if (r && r.ok) { askInfo = r; askBand(); } return r; }).catch(function () { return null; });
   }
-  // 방 머리 띠 — 착수금 입금 대기(2-자). 세무사님이 입금을 확인하시면(차례 3) 걷힘
+  // 방 머리 띠 — 착수금 입금 대기 → 「착수금을 받았습니다 — 검토 중입니다」 → 정산 대기(2-자, 차례 3). 끝나면 걷힘
   function askBand() {
-    var a = askInfo && askInfo.ask; if (!a || a.state !== '입금 대기') { if (band.kind === 'ask') hideBand(); return; }
+    var a = askInfo && askInfo.ask; if (!a || !/^(입금 대기|방문 확정 대기|검토 대기|검토 중|정산 대기)$/.test(a.state)) { if (band.kind === 'ask' || band.kind === 'askok') hideBand(); return; }
+    if (a.state !== '입금 대기' && a.state !== '정산 대기') { if (band.kind && band.kind !== 'ask' && band.kind !== 'askok') return; showBand('askok', '<b>착수금을 받았습니다 — 검토 중입니다</b>'); return; }
+    if (a.state === '정산 대기') { showBand('ask', '<b>정산 금액 ' + won(a.fin) + '</b><div>' + esc(a.acct) + '</div><div class="bb"><button type="button" id="bdAcct">계좌 복사</button></div>'); $('bdAcct').addEventListener('click', function () { askCopy(a.acct); }); return; }
     showBand('ask', '<b>착수금 입금 대기 — ' + won(a.amt) + '</b><div>' + esc(a.acct) + '</div><div class="note">입금하시면 확인한 뒤 검토를 시작합니다.' + (a.mode === 'meet' && a.date ? ' 희망 방문 ' + esc(a.date) + ' ' + esc(a.time) + '(확정되면 문자로 알려 드립니다).' : '') + '</div><div class="bb"><button type="button" id="bdAcct">계좌 복사</button></div>');
     $('bdAcct').addEventListener('click', function () { askCopy(a.acct); });
   }
@@ -1335,7 +1370,7 @@
     h += '<label class="ck"><input type="checkbox" id="akPx"> 가족이 대신 적습니다</label><div id="akPxBox" class="two hide"><div><input type="text" id="akPxName" maxlength="20" placeholder="적는 분 성함"></div><div><input type="text" id="akPxRel" maxlength="20" placeholder="관계(예: 아들)"></div></div>';
     h += '<div class="akL">방문 상담 일정</div>'
       + '<label class="ck"><input type="radio" name="akMode" value="review" checked> 자료를 검토한 뒤 세무사가 일정을 정해 드립니다</label><input type="text" id="akHope" maxlength="60" placeholder="희망 시기가 있으면(예: 이달 안, 평일 오후) — 적지 않으셔도 됩니다">'
-      + '<label class="ck"><input type="radio" name="akMode" value="meet"> 먼저 뵙고 싶습니다(희망 일시 고르기 — 세무사가 승인하면 확정)</label>'
+      + '<label class="ck' + (r.noMeet ? ' hide' : '') + '"><input type="radio" name="akMode" value="meet"> 먼저 뵙고 싶습니다(희망 일시 고르기 — 세무사가 승인하면 확정)</label>'
       + '<div id="akMeet" class="two hide"><div><input type="date" id="akDate"></div><div><select id="akTime"><option value="">날짜를 먼저 고르세요</option></select></div></div>';
     h += '<div class="akL">보내기 전에 확인해 주세요</div>' + ASK_CHECKS.map(function (t, i) { return '<label class="ck"><input type="checkbox" class="akOk" data-i="' + i + '"> <span>' + t.replace('100,000원', won(r.amt)) + '</span></label>'; }).join('');
     h += '<label class="ck"><input type="checkbox" id="akAgree"> <span>개인정보 수집·이용에 동의합니다 — 성함·휴대폰 번호·의뢰 내용·보내 주신 서류와 녹음·입금자명을 자문 의뢰 검토·상담·연락에 씁니다. 맡기지 않으시면 문의일부터 1년, 맡기시면 업무가 끝난 날부터 5년 둡니다. 녹음은 글로 옮기려고 바깥 받아쓰기 서비스(구글)로 나갈 수 있습니다. 동의하지 않으셔도 되지만 그러면 의뢰를 받을 수 없습니다. <a href="#" id="akPriv">처리방침</a></span></label>';
@@ -1462,7 +1497,7 @@
         + '<p class="small">입금자명은 의뢰하신 분 성함으로 해 주세요. 착수금은 정산 때 빼 드립니다. 검토를 시작하기 전에 그만두시면 돌려드리고, 검토를 시작한 뒤에는 돌려드리지 않습니다. 사무소가 맡지 않기로 하면 돌려드립니다.</p>'
         + (r.mode === 'meet' ? '<p class="small">희망 방문 ' + esc(r.date) + ' ' + esc(r.time) + ' — 세무사가 승인하면 확정 문자를 드립니다.</p>' : '<p class="small">자료를 검토한 뒤 방문 상담 일정을 이 창구로 알려 드립니다.</p>')
         + '<p id="akUp" class="small"></p>';
-      askDoneSheet(h);
+      askDoneSheet(h); if (EMB) { try { window.parent.postMessage({ eumWin: 1, t: 'asked' }, location.origin); } catch (x) {} } // 홈페이지 방문 셈(의뢰 완료)
       $('akCp').addEventListener('click', function () { askCopy(r.acct); });
       askBand(); fastUntil = Date.now() + 120000; read();
       askUpload(files, voice);
