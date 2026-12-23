@@ -1,4 +1,4 @@
-<!-- VERSION: NETAX eCard v5.0 (2026-12-23) — netax.kr/card 한 집(계획서 여섯째 판 차례 1-나). card.netax.kr은 여기로 넘김 -->
+<!-- VERSION: NETAX eCard v5.1 (2026-12-23) — netax.kr/card 한 집(계획서 여섯째 판 차례 1-나). card.netax.kr은 여기로 넘김 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -6,8 +6,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>이음세무컨설팅 NETAX  | 조종호 세무사</title>
   <meta name="description" content="상속준비와 자산승계의 든든한 파트너 · 국세청 37년 경력, 이음세무컨설팅 조종호 세무사">
-  <meta name="theme-color" content="#edf1f6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101413" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" id="themeColor" content="#ffffff">
+  <script>
+  // 주간·야간 저절로 — 넥스와 같은 기준(안양 사무실 일출·일몰, 미국 해양대기청 계산식). 해가 지면 어둡게, 뜨면 밝게.
+  // 첫 그림 전에 정해야 번쩍이지 않아 머리에 둔다. 날짜는 보는 기기의 시간대와 상관없이 한국 날짜로 센다.
+  (function(){
+    var LAT=37.39, LON=126.96, rad=Math.PI/180;
+    function sun(now){
+      var k=new Date(now+9*3600000), day0=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate());
+      function at(min,rising){
+        var t=((day0+min*60000)/86400000+2440587.5-2451545)/36525;
+        var L0=(280.46646+t*(36000.76983+t*0.0003032))%360, M=357.52911+t*(35999.05029-0.0001537*t);
+        var e=0.016708634-t*(0.000042037+0.0000001267*t);
+        var C=Math.sin(M*rad)*(1.914602-t*(0.004817+0.000014*t))+Math.sin(2*M*rad)*(0.019993-0.000101*t)+Math.sin(3*M*rad)*0.000289;
+        var om=125.04-1934.136*t, lam=L0+C-0.00569-0.00478*Math.sin(om*rad);
+        var eps=23+(26+(21.448-t*(46.815+t*(0.00059-t*0.001813)))/60)/60+0.00256*Math.cos(om*rad);
+        var dec=Math.asin(Math.sin(eps*rad)*Math.sin(lam*rad)), y=Math.pow(Math.tan(eps*rad/2),2);
+        var eqt=4/rad*(y*Math.sin(2*L0*rad)-2*e*Math.sin(M*rad)+4*e*y*Math.sin(M*rad)*Math.cos(2*L0*rad)-0.5*y*y*Math.sin(4*L0*rad)-1.25*e*e*Math.sin(2*M*rad));
+        var H=Math.acos((Math.sin(-0.833*rad)-Math.sin(LAT*rad)*Math.sin(dec))/(Math.cos(LAT*rad)*Math.cos(dec)))/rad;
+        return 720-4*(LON+(rising?H:-H))-eqt;
+      }
+      function ev(r){ return day0+at(at(720-4*LON,r),r)*60000; }
+      return {rise:ev(true),set:ev(false)};
+    }
+    function apply(){
+      var now=Date.now(), s=sun(now), dark=now<s.rise||now>=s.set;
+      document.documentElement.classList.toggle("dark",dark);
+      document.getElementById("themeColor").setAttribute("content",dark?"#0d1528":"#ffffff");
+    }
+    apply();
+    setInterval(apply,60000);
+    document.addEventListener("visibilitychange",function(){ if(!document.hidden) apply(); });
+    window.addEventListener("pageshow",apply);
+  })();
+  </script>
   <meta name="robots" content="noindex">
   <link rel="manifest" href="/manifest.webmanifest">
 
@@ -26,15 +58,15 @@
 
   <link rel="icon" href="/assets/icon/favicon-64.png">
   <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon-dark.png">
-  <link rel="stylesheet" href="style.css?v=50">
+  <link rel="stylesheet" href="style.css?v=51">
 </head>
 <body>
   <main class="ecard">
     <header class="top">
-      <picture class="logo-wrap">
-        <source srcset="assets/logo/netax-wordmark-dark.png" media="(prefers-color-scheme: dark)">
-        <img class="logo" src="assets/logo/netax-wordmark-light.png" alt="NETAX">
-      </picture>
+      <div class="logo-wrap">
+        <img class="logo logo-day" src="assets/logo/netax-wordmark-light.png" alt="NETAX">
+        <img class="logo logo-night" src="assets/logo/netax-wordmark-dark.png" alt="NETAX">
+      </div>
       <div class="company">이음세무컨설팅</div>
       <h1>조종호 세무사</h1>
       <p class="tagline">상속준비와 자산승계의 든든한 파트너</p>
