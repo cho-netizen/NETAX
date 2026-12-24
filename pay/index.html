@@ -28,7 +28,7 @@ button,a.b{display:block;width:100%;min-height:52px;border-radius:12px;font:inhe
 #pic{width:100%;margin:10px 0 0;border:1px solid #D9CFB4;border-radius:12px;display:block}
 #pic[hidden]{display:none}
 .ap{display:flex;gap:10px}
-.ap a.b{background:#fff;color:#0D1B3D;border:1px solid #B08A2A;font-size:17px}
+.ap button.b{background:#fff;color:#0D1B3D;border:1px solid #B08A2A;font-size:17px}
 #msg{min-height:44px;margin:12px 0 0;font-size:15px;line-height:1.45;color:#4A5266}
 </style>
 </head>
@@ -41,30 +41,21 @@ button,a.b{display:block;width:100%;min-height:52px;border-radius:12px;font:inhe
     <div class="ac"><div class="bk" id="bk"></div><div class="no" id="no"></div><div class="nm" id="nm"></div></div>
     <button type="button" id="cp">계좌번호 복사</button>
     <button type="button" id="sv">사진으로 저장</button>
-    <div class="ap"><a class="b" id="ts">토스로</a><a class="b" id="kk">카카오페이로</a></div>
+    <div class="ap"><button type="button" class="b" id="ts">토스로</button><button type="button" class="b" id="kk">카카오페이로</button></div>
     <p id="msg" role="status">보내는 분 성함으로 보내 주시면 확인이 빠릅니다.</p>
     <img id="pic" alt="입금 계좌 안내 사진" hidden>
   </div>
   <p id="no0">계좌를 여는 중입니다.</p>
 </main>
+<script src="/shared/office.js?v=3"></script>
+<script src="/shared/phone.js?v=1"></script>
 <script>
 (function(){
   var LOCK = '+DCv8WR+CVdbGW22gqG9nTNSOe5ZWNXoSDsl4cq9PSCaG/8t3yfmUvCOrRwDOAvUAbBuBSSROMb55sKiAo65gmEjdBHPq6/0ixVsQXpqDaBx6ArToQ/n6HOtyFfEIRLSFTgdC3JzsFD8QHLJIn0CRnlNnGjZEwIa2uKHOqTx1809Wv67Cji5iDf+r7JUUH1kRw==';
   var $ = function(i){ return document.getElementById(i); };
   function bytes(b){ return Uint8Array.from(atob(b), function(c){ return c.charCodeAt(0); }); }
-  function draw(a){
-    var c = document.createElement('canvas'), g = c.getContext('2d'), L = document.querySelector('main img'), F = getComputedStyle(document.body).fontFamily;
-    c.width = 1080; c.height = 1080;
-    function t(s, y, px, w, col){ do { g.font = (w || 400) + ' ' + px + 'px ' + F; px -= 2; } while (g.measureText(s).width > 900); g.fillStyle = col || '#0D1B3D'; g.fillText(s, 540, y); }
-    g.fillStyle = '#F6F1E4'; g.fillRect(0, 0, 1080, 1080); g.fillStyle = '#fff'; g.fillRect(40, 40, 1000, 1000);
-    g.strokeStyle = '#B08A2A'; g.lineWidth = 4; g.strokeRect(40, 40, 1000, 1000); g.textAlign = 'center';
-    if (L.naturalWidth) g.drawImage(L, 365, 105, 350, 350 * L.naturalHeight / L.naturalWidth); else t('NETAX', 170, 70, 700);
-    t('이음세무컨설팅', 238, 44, 700); t('입금 계좌', 355, 50, 700);
-    g.fillStyle = '#F6F1E4'; g.fillRect(80, 400, 920, 370);
-    t(a.bank, 485, 56, 700); t(a.no, 605, 96, 700); t('예금주 ' + a.name, 710, 48);
-    t('보내는 분 성함으로 입금해 주세요', 865, 44); t('문의 031-342-9354', 945, 44, 400, '#4A5266');
-    return c.toDataURL('image/png');
-  }
+  var P = NXPHONE;
+  function say(t){ $('msg').textContent = t; }
   async function open(){
     try{
       var k = location.hash.slice(1); if (!k) throw 0;
@@ -74,36 +65,14 @@ button,a.b{display:block;width:100%;min-height:52px;border-radius:12px;font:inhe
       $('bk').textContent = a.bank; $('no').textContent = a.no; $('nm').textContent = '예금주 ' + a.name;
       var n = a.no.replace(/\D/g, '');
       $('cp').onclick = async function(){
-        try{ await navigator.clipboard.writeText(n); }
-        catch(e){ var t = document.createElement('textarea'); t.value = n; document.body.appendChild(t); t.select(); var ok = false; try{ ok = document.execCommand('copy'); }catch(x){} t.remove(); if (!ok){ $('msg').textContent = '복사가 안 되는 휴대폰입니다. 위 번호를 길게 눌러 복사해 주세요.'; return; } }
+        if (!await P.copy(n)) return say('복사가 안 되는 휴대폰입니다. 위 번호를 길게 눌러 복사해 주세요.');
         $('msg').textContent = '복사했습니다. 쓰시는 은행 앱을 열어 붙여 넣어 주세요.';
       };
       // 집에 가서 입금하실 분 — 계좌가 적힌 사진 한 장을 휴대폰에 저장(책상 위 안내판을 찍어 가던 것 대신). 사진은 이 휴대폰 안에서만 그린다.
-      var pic, ua = navigator.userAgent;
-      var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), inapp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua);
-      function hold(){ $('pic').src = pic; $('pic').hidden = false; $('msg').textContent = '아래 사진을 길게 눌러 저장해 주세요.'; $('pic').scrollIntoView({ behavior:'smooth', block:'nearest' }); }
       $('pic').hidden = true;
-      $('sv').onclick = async function(){
-        pic = draw(a);
-        var file = new File([bytes(pic.split(',')[1])], '이음세무컨설팅_입금계좌.png', { type:'image/png' });
-        if (inapp) return hold();
-        if (ios){
-          if (!navigator.canShare || !navigator.canShare({ files:[file] })) return hold();
-          $('msg').textContent = '「이미지 저장」을 누르시면 사진 앱에 들어갑니다.';
-          try{ await navigator.share({ files:[file] }); }catch(e){ if (e.name !== 'AbortError') hold(); }
-          return;
-        }
-        var u = URL.createObjectURL(file), l = document.createElement('a'); l.href = u; l.download = file.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
-        $('msg').textContent = /Android/i.test(ua) ? '사진을 저장했습니다. 갤러리의 「Download」 앨범에서 보실 수 있습니다.' : '사진을 저장했습니다. 다운로드 폴더에서 보실 수 있습니다.';
-      };
-      $('ts').href = 'supertoss://send?bank=' + encodeURIComponent(a.toss) + '&accountNo=' + n + '&origin=qr';
-      // 카카오페이 — 카카오페이 「계좌송금 앱링크 가이드 v1.0」(2023-02-13)의 주소 모양(은행 코드·계좌번호). 토스 주소는 공식 글을 못 찾은 모양이다.
-      var kq = 'money/to/bank?bank_code=' + a.code + '&bank_account_number=' + n;
-      $('kk').href = 'kakaopay://' + kq;
-      function miss(app, next){ setTimeout(function(){ if (document.hidden) return; if (next) { next(); miss(app); return; } $('msg').textContent = app + ' 앱이 열리지 않으면 「계좌번호 복사」를 눌러 쓰시는 은행 앱에서 보내 주세요.'; }, 1500); }
-      $('ts').addEventListener('click', function(){ miss('토스'); });
-      // 안드로이드에서 카카오페이 앱이 없으면 카카오톡 안의 카카오페이로 한 번 더(아이폰은 「열까요?」 창이 떠 있는 동안 겹치므로 하지 않는다)
-      $('kk').addEventListener('click', function(){ miss('카카오페이', /Android/i.test(navigator.userAgent) ? function(){ location.href = 'kakaotalk://kakaopay/' + kq; } : null); });
+      $('sv').onclick = function(){ P.saveAcct(a, document.querySelector('main img'), say, function(pic){ $('pic').src = pic; $('pic').hidden = false; say('아래 사진을 길게 눌러 저장해 주세요.'); $('pic').scrollIntoView({ behavior:'smooth', block:'nearest' }); }); };
+      $('ts').onclick = function(){ P.pay('toss', a, say); };
+      $('kk').onclick = function(){ P.pay('kakao', a, say); };
       $('no0').hidden = true; $('ok').hidden = false;
     }catch(e){ $('ok').hidden = true; $('no0').hidden = false; $('no0').textContent = '계좌는 사무소에서 보여 드리는 QR을 찍으셔야 보입니다. 문의: 031-342-9354'; }
   }

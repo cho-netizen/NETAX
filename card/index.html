@@ -69,7 +69,7 @@
 
   <link rel="icon" href="/assets/icon/favicon-64.png">
   <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon-dark.png">
-  <link rel="stylesheet" href="style.css?v=61">
+  <link rel="stylesheet" href="style.css?v=62">
 </head>
 <body>
   <main class="ecard">
@@ -142,8 +142,9 @@
   </main>
   <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="명함보기">
     <div class="pn" id="pn">앞면 1 / 2 — 옆으로 밀면 뒷면</div>
-    <div class="ps" id="ps"><img src="assets/card/card-front.jpg" alt="명함 앞면"><img src="assets/card/card-back.jpg" alt="명함 뒷면" loading="lazy"></div>
-    <div class="pb"><a class="s" id="psave" href="assets/card/card-front.jpg" download="이음세무컨설팅_조종호_명함_앞면.jpg">휴대폰에 저장</a><button class="s" type="button" id="pshare">보내기</button><button class="x" type="button" id="pclose">닫기</button></div>
+    <div class="ps" id="ps"><img src="assets/card/card-front.jpg" alt="명함 앞면"><img src="assets/card/card-back.jpg" alt="명함 뒷면"></div>
+    <img class="phold" id="phold" alt="명함 앞뒤 사진" hidden>
+    <div class="pb"><button class="s" type="button" id="psave">사진으로 저장</button><button class="s" type="button" id="pshare">보내기</button><button class="x" type="button" id="pclose">닫기</button></div>
   </div>
   <div class="sheet-backdrop" id="sheetBackdrop" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-label="동작 선택">
@@ -153,6 +154,7 @@
     </div>
   </div>
   <script src="/shared/office.js?v=3"></script>
-  <script src="script.js?v=61"></script>
+  <script src="/shared/phone.js?v=1"></script>
+  <script src="script.js?v=62"></script>
 </body>
 </html>

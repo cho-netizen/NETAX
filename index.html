@@ -190,6 +190,7 @@
   .footer-info{ margin-bottom:12px; font-size:13px; color:#546170; line-height:1.8; }
   .footer-info div{ margin-bottom:4px; }
   .footer-info strong{ color:var(--navy); font-weight:600; }
+  .footer-info a{ color:var(--navy); font-weight:700; text-decoration:underline; display:inline-block; padding:4px 2px; }
   .footer-copyright{ font-size:12px; color:#7A7F91; }
 
   /* ===== [2026-12-23] netax.kr 한 쪽 창구 — 계획서 여섯째 판 2-가·차례 1 ===== */
@@ -229,7 +230,7 @@
   html.dark .process .section-head h2, html.dark .section-head h2{ background:#13213F; color:#E8D9A8; border-color:#22335A; }
   html.dark .posts a{ background:#13213F; border-color:#22335A; } html.dark .posts b{ color:#E8D9A8; } html.dark .posts span, html.dark .posts-all{ color:#AEB6C8; }
   html.dark .step p, html.dark .footer-info, html.dark .footer-copyright{ color:#AEB6C8; }
-  html.dark .footer-info strong, html.dark .footer-links a{ color:#E8D9A8; }
+  html.dark .footer-info strong, html.dark .footer-info a, html.dark .footer-links a{ color:#E8D9A8; }
   html.dark #win{ background:#0B1530; }
   .brand img.lg-d{ display:none; }
   html.dark .brand img.lg-l{ display:none; }
@@ -471,7 +472,8 @@
       <div class="footer-info">
         <div><strong>상호</strong> : 이음세무컨설팅</div>
         <div><strong>사업자등록번호</strong> : <span data-o="bizno">112-36-31504</span></div>
-        <div><strong>사업장</strong> : <span data-o="addrFull">경기도 안양시 동안구 시민대로 273, 효성인텔리안 215호</span></div>
+        <div><strong>사업장</strong> : <span data-o="addrFull">경기도 안양시 동안구 시민대로 273, 효성인텔리안 215호</span> <a id="ftMap" href="https://map.naver.com/p/search/%EC%95%88%EC%96%91%EC%8B%9C%20%EB%8F%99%EC%95%88%EA%B5%AC%20%EC%8B%9C%EB%AF%BC%EB%8C%80%EB%A1%9C%20273%20%ED%9A%A8%EC%84%B1%EC%9D%B8%ED%85%94%EB%A6%AC%EC%95%88%20215%ED%98%B8" target="_blank" rel="noopener">지도 열기</a></div>
+        <div><strong>전화</strong> : <a id="ftTel" href="tel:0313429354" data-o="office">031-342-9354</a></div>
       </div>
       <div class="footer-links"><a id="privacyLink" role="button" tabindex="0">개인정보 처리방침</a></div>
       <div class="footer-copyright">© 2026 NETAX. All rights reserved.</div>
@@ -489,7 +491,7 @@
     <ul>
       <li>자문 의뢰·상담 예약: 성함, 휴대폰 번호, 의뢰 분야, 의뢰 내용, 희망 일시</li>
       <li>고객 창구(본인 확인·대화·서류 주고받기): 성함, 휴대폰 번호, 생년월일 6자리(보고서를 여실 때), 대화 내용, 보내신 서류·사진, 기기 확인 정보</li>
-      <li>방문 통계(홈페이지·전자명함, Google 애널리틱스): 방문한 쪽, 누른 단추, 들어온 경로, 기기·브라우저 종류, 대략의 지역, 방문을 구분하는 쿠키. 어떤 안내가 쓰이는지 보는 데만 씁니다. 원하지 않으시면 브라우저 설정에서 쿠키를 막으시면 되고, 이용에는 지장이 없습니다.</li>
+      <li>방문 통계(홈페이지·전자명함, Google 애널리틱스): 방문한 쪽, 누른 단추, 들어온 경로, 기기·브라우저 종류, 대략의 지역, 방문을 구분하는 쿠키. 어떤 안내가 쓰이는지 보는 데만 씁니다. 원하지 않으시면 브라우저 설정에서 쿠키를 막으시면 되고, 이용에는 지장이 없습니다. 전자명함은 어느 길로 몇 번 열리고 어떤 단추가 눌렸는지 횟수만 따로 세며, 여기에는 방문하신 분을 알 수 있는 정보가 없습니다.</li>
       <li>보수 받기·현금영수증: 입금자명, 입금액, 현금영수증 발급 번호</li>
       <li>서명: 손으로 그린 서명, 서명 시각·기기 정보</li>
     </ul>
@@ -546,6 +548,7 @@
   function closeWin() { win.hidden = true; document.body.classList.remove('win-on'); }
   function toIntro() { if (history.state && history.state.win) history.back(); else closeWin(); window.scrollTo(0, 0); }
   window.addEventListener('popstate', function (e) { if (e.state && e.state.win) openWin(false); else closeWin(); });
+  $('ftTel').addEventListener('click', function () { count('click_phone'); }); $('ftMap').addEventListener('click', function () { count('click_map'); });
   $('winBtn').addEventListener('click', function () { count('click_window'); openWin(); });
   roomBtn.addEventListener('click', function () { openWin(); });
   // [2026-12-23] 「자문 의뢰」 = 창구 안 의뢰 창(본인 확인 뒤) — 옛 상담신청 창은 차례 3에서 걷음

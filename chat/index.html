@@ -393,6 +393,8 @@
 </div>
 
 <script src="/chat/config.js?v=20261201i"></script>
+<script src="/shared/office.js?v=3"></script>
+<script src="/shared/phone.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -1454,9 +1456,29 @@
   function askBand() {
     var a = askInfo && askInfo.ask; if (!a || !/^(입금 대기|방문 확정 대기|검토 대기|검토 중|정산 대기)$/.test(a.state)) { if (band.kind === 'ask' || band.kind === 'askok') hideBand(); return; }
     if (a.state !== '입금 대기' && a.state !== '정산 대기') { if (band.kind && band.kind !== 'ask' && band.kind !== 'askok') return; showBand('askok', '<b>착수금을 받았습니다 — 검토 중입니다</b>'); return; }
-    if (a.state === '정산 대기') { showBand('ask', '<b>정산 금액 ' + won(a.fin) + '</b><div>' + esc(a.acct) + '</div><div class="bb"><button type="button" id="bdAcct">계좌 복사</button></div>'); $('bdAcct').addEventListener('click', function () { askCopy(a.acct); }); return; }
-    showBand('ask', '<b>착수금 입금 대기 — ' + won(a.amt) + '</b><div>' + esc(a.acct) + '</div><div class="note">입금하시면 확인한 뒤 검토를 시작합니다.' + (a.mode === 'meet' && a.date ? ' 희망 방문 ' + esc(a.date) + ' ' + esc(a.time) + '(확정되면 문자로 알려 드립니다).' : '') + '</div><div class="bb"><button type="button" id="bdAcct">계좌 복사</button></div>');
-    $('bdAcct').addEventListener('click', function () { askCopy(a.acct); });
+    if (a.state === '정산 대기') { showBand('ask', '<b>정산 금액 ' + won(a.fin) + '</b><div>' + esc(a.acct) + '</div><div class="bb">' + acctBtns(a.acct) + '</div>'); acctBind($('band'), a.acct); return; }
+    showBand('ask', '<b>착수금 입금 대기 — ' + won(a.amt) + '</b><div>' + esc(a.acct) + '</div><div class="note">입금하시면 확인한 뒤 검토를 시작합니다.' + (a.mode === 'meet' && a.date ? ' 희망 방문 ' + esc(a.date) + ' ' + esc(a.time) + '(확정되면 문자로 알려 드립니다).' : '') + '</div><div class="bb">' + acctBtns(a.acct) + '</div>');
+    acctBind($('band'), a.acct);
+  }
+  // [2026-12-24] 계좌 단추 — 입금 계좌 QR 화면(/pay/)과 같은 것(shared/phone.js). 집에 가서 보내실 분은 「사진으로 저장」, 휴대폰이면 토스·카카오페이로 바로.
+  var acctLogo = null;
+  function acctBtns(line) {
+    var a = NXPHONE.parseAcct(line);
+    return '<button type="button" data-ac="copy">계좌 복사</button>' + (a ? '<button type="button" data-ac="photo">사진으로 저장</button>' : '') + (a && a.toss && (NXPHONE.ios || NXPHONE.android) ? '<button type="button" data-ac="toss">토스로</button><button type="button" data-ac="kakao">카카오페이로</button>' : '');
+  }
+  function acctBind(box, line) {
+    var a = NXPHONE.parseAcct(line);
+    if (a && !acctLogo) { acctLogo = new Image(); acctLogo.src = '/assets/netax-logo-light.png'; }
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ac]'), function (b) { b.addEventListener('click', function () {
+      var k = b.getAttribute('data-ac');
+      if (k === 'copy') return askCopy(line);
+      if (k !== 'photo') return NXPHONE.pay(k, a, tip);
+      NXPHONE.saveAcct(a, acctLogo, tip, function (pic) { // 앱 안 — 내려받기가 막혀 사진을 띄워 길게 누르기
+        var h = '<p class="acHold">아래 사진을 길게 눌러 저장해 주세요.</p><img class="acHold" style="width:100%;display:block" alt="입금 계좌 안내 사진" src="' + pic + '">', old = $('sheet').querySelectorAll('.acHold');
+        if (box === $('sheet')) { Array.prototype.forEach.call(old, function (x) { x.remove(); }); box.querySelector('.acct').insertAdjacentHTML('afterend', h); }
+        else { sheet('<h2>입금 계좌</h2>' + h + '<button class="btn ghost" id="acX">닫기</button>'); $('acX').addEventListener('click', closeSheet); }
+      });
+    }); });
   }
   function askCopy(t) {
     var digitsOnly = (String(t).match(/\d[\d-]{6,}\d/) || [t])[0];
@@ -1618,12 +1640,12 @@
       if (!r || !r.ok) { $('akGo').disabled = false; $('akMsg').classList.add('warn'); $('akMsg').textContent = (r && r.message) || '보내지 못했습니다. 잠시 뒤 다시 해 주세요.'; return; }
       askInfo = Object.assign(askInfo || {}, { ask: { at: r.at, mode: r.mode, state: '입금 대기', amt: r.amt, acct: r.acct, date: r.date, time: r.time } });
       var h = '<h2>의뢰를 받았습니다</h2><p>착수금 <b>' + won(r.amt) + '</b>을 아래 계좌로 보내 주시면 검토를 시작합니다.</p>'
-        + '<div class="acct"><b>' + esc(r.acct) + '</b><button type="button" id="akCp">계좌 복사</button></div>'
+        + '<div class="acct"><b>' + esc(r.acct) + '</b>' + acctBtns(r.acct) + '</div>'
         + '<p class="small">입금자명은 의뢰하신 분 성함으로 해 주세요. 착수금은 정산 때 빼 드립니다. 검토를 시작하기 전에 그만두시면 돌려드리고, 검토를 시작한 뒤에는 돌려드리지 않습니다. 사무소가 맡지 않기로 하면 돌려드립니다.</p>'
         + (r.mode === 'meet' ? '<p class="small">희망 방문 ' + esc(r.date) + ' ' + esc(r.time) + ' — 세무사가 승인하면 확정 문자를 드립니다.</p>' : '<p class="small">자료를 검토한 뒤 방문 상담 일정을 이 창구로 알려 드립니다.</p>')
         + '<p id="akUp" class="small"></p>';
       askDoneSheet(h); if (EMB) { try { window.parent.postMessage({ eumWin: 1, t: 'asked' }, location.origin); } catch (x) {} } // 홈페이지 방문 셈(의뢰 완료)
-      $('akCp').addEventListener('click', function () { askCopy(r.acct); });
+      acctBind($('sheet'), r.acct);
       askBand(); fastUntil = Date.now() + 120000; read();
       askUpload(files, voice);
     }).catch(function () { $('akGo').disabled = false; $('akMsg').classList.add('warn'); $('akMsg').textContent = '연결이 고르지 않습니다. 잠시 뒤 다시 해 주세요.'; });
